@@ -1,0 +1,14 @@
+# PAM configuration for the quickshell lockscreen.
+#
+# Install as /etc/pam.d/quickshell-lock — PamContext.config in LockContext.qml
+# names this file (resolved inside configDirectory, /etc/pam.d by default).
+#
+# Password auth only: pam_fprintd is NOT installed on this machine (no
+# /usr/lib/security/pam_fprintd.so, no fprintd daemon), and a `sufficient`
+# line for a missing module risks an undocumented stack failure. To enable
+# fingerprint-first auth later: install fprintd + the pam_fprintd module,
+# then uncomment the line below (keep it `sufficient` so a successful scan
+# skips pam_unix entirely).
+
+# auth sufficient pam_fprintd.so
+auth required pam_unix.so

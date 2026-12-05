@@ -30,8 +30,10 @@ Singleton {
 
     IdleMonitor {
         id: idleMonitor
-        timeout: 300
-        enabled: false
+        // The shell's only idle monitor: widgets/LockScreen.qml auto-locks
+        // the session when isIdle flips (600s = 10 min of no input).
+        timeout: 600
+        enabled: true
     }
 
     IdleInhibitor {
