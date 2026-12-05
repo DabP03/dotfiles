@@ -141,6 +141,12 @@ Item {
             case "com.mitchellh.ghostty":
             title = "Ghostty"
             break
+            case "ai.storyteller.pdfcraft":
+            title = "Pdfcraft"
+            break
+            case "ai.storyteller.photocraft":
+            title = "Photocraft"
+            break
             case "undefined":
             title = ""
             break;

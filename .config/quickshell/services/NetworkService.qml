@@ -109,6 +109,13 @@ Singleton {
         // The backend already owns every network. Keep this deduped copy only
         // while a panel is open instead of retaining it (and its references)
         // for the whole session.
+        //
+        // buildNetworkList() produces a fresh array on every network event
+        // (name/connected/known/security/signalStrength all feed the binding),
+        // so without identity comparison the whole model resets on each of
+        // those events and every delegate is recreated - a hovered row loses
+        // its hover state and the highlight re-fades in ("flashing").
+        comparisonMode: ObjectComparison.Identity
         values: root.scanClients > 0 ? root.buildNetworkList() : []
     }
 

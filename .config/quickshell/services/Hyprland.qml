@@ -11,7 +11,13 @@ Singleton {
     readonly property var toplevels: Hyprland.toplevels
     readonly property var workspaces: Hyprland.workspaces
     readonly property var monitors: Hyprland.monitors
-    readonly property HyprlandToplevel activeToplevel: Hyprland.activeToplevel
+
+    // Hyprland signals "nothing is focused" (e.g. after switching to an empty
+    // workspace) with an empty `activewindowv2` address. Quickshell 0.3.2
+    // fails to parse that event and leaves Hyprland.activeToplevel pointing at
+    // the previously focused window, so track the empty case ourselves.
+    property bool activeWindowPresent: true
+    readonly property HyprlandToplevel activeToplevel: root.activeWindowPresent ? Hyprland.activeToplevel : null
     readonly property HyprlandWorkspace focusedWorkspace: Hyprland.focusedWorkspace
     readonly property HyprlandMonitor focusedMonitor: Hyprland.focusedMonitor
     readonly property int activeWsId: focusedWorkspace?.id ?? 1
@@ -42,6 +48,12 @@ Singleton {
         target: Hyprland
 
         function onRawEvent(event: HyprlandEvent): void {
+            if (event.name === "activewindowv2") {
+                const address = event.data.trim();
+                root.activeWindowPresent = address !== "" && address !== "0x0";
+                return;
+            }
+
             if (event.name.endsWith("v2"))
                 return;
 

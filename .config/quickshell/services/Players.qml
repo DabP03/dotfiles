@@ -118,7 +118,9 @@ Singleton {
     property list<var> shownPlayers: [
         "spotify",
         "tidal-hifi",
-        "strawberry"
+        "strawberry",
+        "vox scripti",
+        "rox",
     ]
     readonly property string songInfo: {
         if (!active || !active.trackTitle) return ""
@@ -133,12 +135,15 @@ Singleton {
     readonly property var playerIcons: ({
         "spotify": "spotify",
         "tidal-hifi": "tidal-hifi",
-        "strawberry": "org.strawberrymusicplayer.strawberry"
+        "strawberry": "org.strawberrymusicplayer.strawberry",
+        "rox": "rox",
     })
     readonly property var playerNames: ({
         "spotify": "Spotify",
         "tidal-hifi": "Tidal",
-        "strawberry": "Strawberry"
+        "strawberry": "Strawberry",
+        "vox scripti": "Vox Scripti",
+        "rox": "rox"
     })
 
     function getSourceIcon(identity: string): string {

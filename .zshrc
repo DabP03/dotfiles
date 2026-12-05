@@ -65,7 +65,7 @@ eval "$(starship init zsh)"
 
 # export PATH=$PATH:~/.cargo/bin/
 path+=("$HOME/.bin")
-# path+=("$HOME/.cargo/bin:$PATH")
+path+=("$HOME/.cargo/bin:$PATH")
 path+=("/usr/include/SDL2")
 export PATH
 export PICO_SDK_PATH="$HOME/Code/embedded/pico-sdk"
@@ -123,3 +123,6 @@ zle -N zle-line-init
 
 # Unity CLI
 # case ":${PATH}:" in *:"$HOME/.local/bin":*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
+
+# browse
+export PATH='/home/piotr/.local/bin':"$PATH"

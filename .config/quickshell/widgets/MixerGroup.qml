@@ -218,8 +218,16 @@ ColumnLayout {
             spacing: 2
 
             Repeater {
-                // ScriptModel keeps child rows alive when the nodes array is rebuilt.
-                model: ScriptModel { values: root.nodes }
+                // ScriptModel keeps child rows alive when the nodes array is
+                // rebuilt. Audio.sinks -> groupedSinks -> nodes all produce a
+                // fresh array on every Pipewire node event; the PwNode objects
+                // inside are stable, so identity comparison lets the model
+                // reuse delegates instead of recreating them (a recreated row
+                // loses hover state and its highlight re-fades = "flashing").
+                model: ScriptModel {
+                    values: root.nodes
+                    comparisonMode: ObjectComparison.Identity
+                }
 
                 AppStreamRow {
                     required property var modelData

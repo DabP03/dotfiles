@@ -38,9 +38,9 @@ else
 end
 
 -- Enviroment Variables
-hl.env("HYPRCURSOR_THEME", "catppuccin-frappe-dark-cursors")
-hl.env("HYPRCURSOR_SIZE", "20")
-hl.env("XCURSOR_SIZE", "20")
+hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Catppuccin-Frappe")
+hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("XDG_MENU_PREFIX", "arch-")
@@ -143,7 +143,7 @@ hl.config({
 hl.config({
 	scrolling = {
 		fullscreen_on_one_column = false,
-		focus_fit_method = 1,
+		focus_fit_method = 0,
 		column_width = "0.667",
 	},
 })
@@ -472,7 +472,7 @@ overlayLayerRule:set_enabled(true)
 
 hl.window_rule({
 	name = "scrolling_full_width",
-	match = { class = "zen|discord" },
+	match = { class = "zen|discord|org.ladybird.Ladybird|rox" },
 
 	scrolling_width = 1.0,
 })
