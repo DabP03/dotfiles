@@ -17,12 +17,16 @@ Scope {
     WlSessionLock {
         id: lock
 
-        // Instantiated once per screen; all surfaces share root.context.
-        // If this lock or the shell dies while locked, conformant
-        // compositors keep the session locked and painted — that is the
-        // protocol doing its job, not a bug to paper over.
-        surface: Component {
+        // Official pattern (quickshell-examples/lockscreen): the surface
+        // object wraps a plain Item content anchored to fill it. The surface
+        // type is not itself an Item — content anchored directly inside it
+        // would resolve against a non-Item parent and collapse to 0x0.
+        // Instantiated once per screen; all screens share root.context. If
+        // this lock or the shell dies while locked, conformant compositors
+        // keep the session locked and painted — the protocol doing its job.
+        WlSessionLockSurface {
             LockSurface {
+                anchors.fill: parent
                 context: root.context
             }
         }

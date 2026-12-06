@@ -99,6 +99,20 @@ Singleton {
         sortField: FolderListModel.Name
     }
 
+    // FolderListModel populates asynchronously; Bar.qml's startup
+    // random() can run before it has entries and silently no-op, leaving
+    // `current` empty for up to autoIntervalMs — and the lockscreen
+    // paints its background from it. Pick once the folder arrives if
+    // nothing set current.
+    Connections {
+        target: folder
+
+        function onCountChanged() {
+            if (folder.count > 0 && root.current === "")
+                root.random();
+        }
+    }
+
     // ---- awww ----
     Process {
         id: applyProc

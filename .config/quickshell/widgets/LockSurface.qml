@@ -1,6 +1,5 @@
 import Quickshell
 import Quickshell.Services.Notifications
-import Quickshell.Wayland
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -17,7 +16,7 @@ import "root:/widgets/"
 // popup/toast frame), the maroon→mauve gradient demoted from the clock chip,
 // radius 16/8, BlexMono + Material Symbols Rounded, and Motion durations
 // capped at 240ms.
-WlSessionLockSurface {
+Rectangle {
     id: root
 
     required property var context // LockContext
@@ -43,7 +42,9 @@ WlSessionLockSurface {
         anchors.fill: parent
         source: Wallpaper.current
         fillMode: Image.PreserveAspectCrop
-        asynchronous: true
+        // Synchronous: one decode hitch at lock, cached afterwards — no
+        // async-loader texture surprises under the lock surface.
+        asynchronous: false
         Accessible.ignored: true
 
         Component.onCompleted: if (Wallpaper.current === "")
@@ -53,7 +54,7 @@ WlSessionLockSurface {
     // ── dim: one leaf with an alpha color, not opacity over a subtree ──
     Rectangle {
         anchors.fill: parent
-        color: "#B3" + Colors.crust // 70% crust
+        color: Qt.rgba(Colors.crust.r, Colors.crust.g, Colors.crust.b, 0.7) // 70% crust
         Accessible.ignored: true
     }
 
@@ -142,7 +143,7 @@ WlSessionLockSurface {
 
             Text {
                 Layout.alignment: Qt.AlignHCenter
-                text: Qt.formatDateTime(clock.date, "dddd · dd.MM.yyyy", Time.plLocale)
+                text: clock.date.toLocaleDateString(Time.plLocale, "dddd · dd.MM.yyyy")
                 font.family: Options.font.family
                 font.pixelSize: 15
                 font.bold: true
