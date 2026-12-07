@@ -293,6 +293,22 @@ Singleton {
         root.saveStore();
     }
 
+    // Reorder the pinned list, moving the entry at `fromIndex` to `toIndex`.
+    // Indices are positions in `pinnedIds` (and, since pinned items come first
+    // in `items`, also positions among the pinned dock tiles).
+    function movePinned(fromIndex, toIndex) {
+        const ids = root.pinnedIds.slice();
+        if (fromIndex < 0 || fromIndex >= ids.length)
+            return;
+        const to = Math.max(0, Math.min(ids.length - 1, toIndex));
+        if (fromIndex === to)
+            return;
+        const moved = ids.splice(fromIndex, 1)[0];
+        ids.splice(to, 0, moved);
+        root.pinnedIds = ids;
+        root.saveStore();
+    }
+
     // Count notifications whose desktop entry belongs to this item.
     function badgeCount(item) {
         if (!item || !item.entryId)

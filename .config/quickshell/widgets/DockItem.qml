@@ -18,12 +18,25 @@ Item {
     signal middleClicked()
     signal rightClicked()
 
+    // Drag-to-reorder gestures. Pinned tiles only; emitted from the MouseArea.
+    // dragMoved/dragEnded carry the pointer x in scene coordinates so the dock
+    // can convert it to row coordinates regardless of the tile's own transform.
+    signal dragStarted()
+    signal dragMoved(real sceneX)
+    signal dragEnded(real sceneX)
+    signal dragCanceled()
+
+    property real pressX: 0
+    property real pressY: 0
+    property bool dragCandidate: false
+    property bool dragging: false
+
     readonly property bool active: DockService.isActive(item)
     readonly property bool launching: DockService.isLaunching(item)
     readonly property int badge: DockService.badgeCount(item)
     readonly property int activeDot: DockService.activeWindowIndex(item)
     readonly property bool showTooltip: hover.hovered && !root.popupOpen
-        && root.item && !root.item.separator
+        && !root.dragging && root.item && !root.item.separator
 
     property real bounceOffset: 0
 
@@ -41,7 +54,7 @@ Item {
         anchors.top: parent.top
 
         transformOrigin: Item.Bottom
-        scale: root.scaleFactor
+        scale: root.scaleFactor * (root.dragging ? 1.08 : 1)
         z: root.scaleFactor > 1.001 ? 2 : 0
         transform: Translate { y: root.bounceOffset }
 
@@ -164,19 +177,69 @@ Item {
     }
 
     MouseArea {
-        id: mouse
+        id: mouseArea
         anchors.fill: parent
         hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: root.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
 
-        onClicked: (mouse) => {
+        // Scene coordinate of the pointer, independent of the tile's own drag
+        // translation (the transform cancels out when mapping back to scene).
+        function pointerSceneX(mouse) {
+            return mouseArea.mapToItem(null, mouse.x, mouse.y).x;
+        }
+
+        onPressed: (mouse) => {
+            root.pressX = mouse.x;
+            root.pressY = mouse.y;
+            root.dragging = false;
+            root.dragCandidate = mouse.button === Qt.LeftButton
+                && root.item && root.item.pinned === true
+                && root.item.separator !== true;
+        }
+
+        onPositionChanged: (mouse) => {
+            if (!root.dragCandidate || !mouseArea.pressed)
+                return;
+            if (!root.dragging) {
+                const dx = Math.abs(mouse.x - root.pressX);
+                const dy = Math.abs(mouse.y - root.pressY);
+                // Require a deliberate horizontal move so a vertical hover
+                // toward the tooltip never starts a drag.
+                if (dx > 6 && dx >= dy) {
+                    root.dragging = true;
+                    root.dragStarted();
+                }
+            }
+            if (root.dragging)
+                root.dragMoved(pointerSceneX(mouse));
+        }
+
+        onReleased: (mouse) => {
+            const wasDragging = root.dragging;
+            root.dragging = false;
+            root.dragCandidate = false;
+
+            if (wasDragging) {
+                root.dragMoved(pointerSceneX(mouse));
+                root.dragEnded(pointerSceneX(mouse));
+                return;
+            }
+
             if (mouse.button === Qt.LeftButton)
                 root.clicked();
             else if (mouse.button === Qt.MiddleButton)
                 root.middleClicked();
             else if (mouse.button === Qt.RightButton)
                 root.rightClicked();
+        }
+
+        onCanceled: {
+            const wasDragging = root.dragging;
+            root.dragging = false;
+            root.dragCandidate = false;
+            if (wasDragging)
+                root.dragCanceled();
         }
     }
 

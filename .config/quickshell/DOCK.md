@@ -43,7 +43,7 @@ Log `ToplevelManager.toplevels.values` as `appId` and `title`, with a few apps o
 ### 5. Extras
 - **Notification badge:** `Notification.desktopEntry` can be matched to an item id to show a count on the icon, using the `NotificationService` you already have.
 - **Multi-monitor:** `Toplevel.screens` allows a "windows on this monitor only" option. Default to all windows.
-- **Reorder:** drag-to-reorder pinned apps, if you want it.
+- **Reorder:** drag a pinned tile horizontally to reorder. Neighbours slide one slot to open a gap, the dragged tile follows the pointer, and the new order is saved on drop. The model is only reordered once, after a short snap, so `ScriptModel` keeps the same delegates and nothing jumps.
 
 ## Build order
 1. Log the toplevels.
