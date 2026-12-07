@@ -155,6 +155,7 @@ Scope {
                 ActiveWindow {
                     id: activeWindow
                     screen: panelWindow.screen
+                    bar: panelWindow
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: workspaces.right
                     anchors.leftMargin: Options.margin.outer

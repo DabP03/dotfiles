@@ -44,6 +44,10 @@ Singleton {
         Hyprland.dispatch(request);
     }
 
+    function refreshToplevels(): void {
+        Hyprland.refreshToplevels();
+    }
+
     Connections {
         target: Hyprland
 

@@ -3,10 +3,12 @@ import Quickshell
 
 import "../config/"
 import "../services/"
+import "../widgets/"
 
 Item {
     id: root
     required property ShellScreen screen
+    required property var bar
 
     // Quickshell already tracks the focused window, its monitor and appId.
     // Reading them from the Hyprland singleton avoids running two
@@ -28,6 +30,11 @@ Item {
         ? root.toplevel.monitor.id
         : -1
 
+    onToplevelChanged: {
+        if (!root.toplevel && popup.live)
+            popup.close();
+    }
+
     implicitWidth: appName.implicitWidth + 20
     implicitHeight: parent.implicitHeight - 16
 
@@ -35,6 +42,11 @@ Item {
         id: mouseArea
         anchors.fill: parent
         hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: {
+            if (root.toplevel)
+                popup.toggle();
+        }
     }
 
     Rectangle {
@@ -75,6 +87,29 @@ Item {
             font.bold: true
             anchors.centerIn: parent
             color: Colors.base
+        }
+    }
+
+    BarPopup {
+        id: popup
+        target: root
+        bar: root.bar
+        implicitWidth: contentItem ? contentItem.implicitWidth : 0
+        implicitHeight: contentItem ? contentItem.fullHeight : 0
+
+        // Floating/pinned live in lastIpcObject, which the service refreshes
+        // on Hyprland events. Pull once more when the popup opens so its
+        // labels always describe the state right now.
+        onLiveChanged: {
+            if (popup.live)
+                Hyprland.refreshToplevels();
+        }
+
+        WindowPanel {
+            anchors.fill: parent
+            toplevel: root.toplevel
+            appName: root.formatClass(root.className)
+            onDismissed: popup.close()
         }
     }
 
