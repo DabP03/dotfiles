@@ -13,6 +13,7 @@ Rectangle {
     property string name: ""
     property string iconName: ""   // e.g. node.properties["application.icon-name"]
     property bool dimmed: false
+    property int size: 28
 
     readonly property string iconSource: iconName !== "" ? Quickshell.iconPath(iconName, true) : ""
     readonly property var palette: [Colors.peach, Colors.teal, Colors.lavender, Colors.blue]
@@ -24,9 +25,9 @@ Rectangle {
         return palette[Math.abs(h) % palette.length];
     }
 
-    implicitWidth: 28
-    implicitHeight: 28
-    radius: Options.radius / 2
+    implicitWidth: size
+    implicitHeight: size
+    radius: Math.round(size * 0.28)
     color: iconSource !== "" ? Colors.surface0 : colorFor(name)
     opacity: dimmed ? 0.45 : 1
 
@@ -39,7 +40,7 @@ Rectangle {
 
     IconImage {
         anchors.centerIn: parent
-        implicitSize: 20
+        implicitSize: Math.round(root.size * 0.72)
         source: root.iconSource
         visible: root.iconSource !== ""
         asynchronous: true
@@ -52,6 +53,6 @@ Rectangle {
         color: Colors.base
         font.bold: true
         font.family: Options.font.family
-        font.pixelSize: Options.font.size
+        font.pixelSize: root.size <= 28 ? Options.font.size : Math.round(root.size * 0.42)
     }
 }

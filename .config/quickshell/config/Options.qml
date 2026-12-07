@@ -25,6 +25,10 @@ Singleton {
     readonly property var easingTypeInOut: Easing.InOutCubic
     property real barRightBottomRadius: 16
 
+    // Dock presentation: "floating", "docked" (reserves space) or "auto"
+    // (slides away and reveals from a strip at the bottom edge).
+    property string dockStyle: "auto"
+
     component Font: QtObject {
         readonly property string family: "BlexMono Nerd Font"
         readonly property string iconFamily: "Material Symbols Rounded"

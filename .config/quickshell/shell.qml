@@ -6,5 +6,6 @@ import "./widgets/"
 Scope {
   Bar {}
   NotificationToasts {}
+  Dock {}
   LockScreen {}
 }
