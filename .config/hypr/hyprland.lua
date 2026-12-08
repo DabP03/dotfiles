@@ -476,6 +476,17 @@ hl.window_rule({
 	scrolling_width = 1.0,
 })
 
+-- Firefox-based browsers only request the Wayland idle inhibitor for some
+-- fullscreen videos, and can drop it for the rest of the session if playback
+-- starts while unfocused. Hyprland's idle_inhibit rule feeds the same
+-- ext-idle-notify state that quickshell's IdleMonitor respects, so a fullscreen
+-- browser keeps the session awake without touching the bar.
+hl.window_rule({
+	name = "browsers idle inhibit fullscreen",
+	match = { class = "^(zen|firefox)$" },
+	idle_inhibit = "fullscreen",
+})
+
 hl.window_rule({
 	name = "Games cursor",
 	match = { content = "game", fullscreen = true },
