@@ -82,9 +82,11 @@ Singleton {
     property string cpuEnergyPath: ""
     property real cpuEnergyRange: 0
     property string gpuPowerPath: ""
+    property string gpuUtilPath: ""
 
     readonly property bool hasCpuPower: cpuEnergyPath !== ""
     readonly property bool hasGpuPower: gpuPowerPath !== ""
+    readonly property bool hasGpuUtil: gpuUtilPath !== ""
 
     property real cpuWatts: -1        // -1 = no sample yet
     property real gpuWatts: -1
@@ -93,10 +95,16 @@ Singleton {
 
     property var cpuSpark: []        // newest last, capped at sparkSize
     property var gpuSpark: []
+    property real cpuUtil: -1        // percent, -1 = no sample yet
+    property real gpuUtil: -1
+    property var cpuUtilSpark: []
+    property var gpuUtilSpark: []
     readonly property int sparkSize: 60
 
     property real lastUj: 0
     property real lastSampleMs: 0
+    property real lastCpuBusy: 0     // /proc/stat jiffies, for the delta
+    property real lastCpuTotal: 0
 
     // Discovery: one readable sensor of each kind, at startup.
     //   cpu: first RAPL domain with a readable energy counter
@@ -118,6 +126,8 @@ Singleton {
                             root.cpuEnergyRange = Number(parts[2]) || 0;
                         } else if (parts[0] === "gpu") {
                             root.gpuPowerPath = parts[1];
+                        } else if (parts[0] === "gpuutil") {
+                            root.gpuUtilPath = parts[1];
                         } else if (parts[0] === "bl") {
                             root.backlightDir = parts[1];
                             root.backlightMax = Number(parts[2]) || 1;
@@ -139,13 +149,30 @@ for d in /sys/class/powercap/intel-rapl*:*/; do
     break
   fi
 done
-gpu_avg=""; gpu_any=""
+gpu_avg=""; gpu_any=""; gpuslot=""
 for h in /sys/class/hwmon/hwmon*/; do
   [ "$(cat $h/name 2>/dev/null)" = "amdgpu" ] || continue
-  if [ -r "$h/power1_average" ]; then gpu_avg="$h/power1_average"; break; fi
-  if [ -z "$gpu_any" ] && [ -r "$h/power1_input" ]; then gpu_any="$h/power1_input"; fi
+  if [ -r "$h/power1_average" ]; then
+    gpu_avg="$h/power1_average"
+    gpuslot=$(basename $(readlink -f $h/device))
+    break
+  fi
+  if [ -z "$gpu_any" ] && [ -r "$h/power1_input" ]; then
+    gpu_any="$h/power1_input"
+    gpuslot=$(basename $(readlink -f $h/device))
+  fi
 done
 if [ -n "$gpu_avg" ]; then echo "gpu $gpu_avg"; elif [ -n "$gpu_any" ]; then echo "gpu $gpu_any"; fi
+gpuutil=""
+for c in /sys/class/drm/card*/device/gpu_busy_percent; do
+  [ -r "$c" ] || continue
+  if [ -z "$gpuutil" ]; then gpuutil="$c"; fi
+  if [ -n "$gpuslot" ]; then
+    cslot=$(basename $(readlink -f $(dirname $c)))
+    if [ "$cslot" = "$gpuslot" ]; then gpuutil="$c"; break; fi
+  fi
+done
+[ -n "$gpuutil" ] && echo "gpuutil $gpuutil"
 for b in /sys/class/backlight/*/; do
   if [ -r "$b/brightness" ] && [ -r "$b/max_brightness" ]; then
     echo "bl $b $(cat $b/max_brightness 2>/dev/null)"
@@ -164,12 +191,14 @@ done
 
     function startSampler() {
         const reads = [];
+        // /proc/stat is universal: CPU utilization runs everywhere.
+        reads.push(`echo "cpuutil $(head -1 /proc/stat | tr -s ' ' | cut -d' ' -f2-)"`);
         if (cpuEnergyPath !== "")
             reads.push(`echo "cpu $(cat ${cpuEnergyPath} 2>/dev/null)"`);
         if (gpuPowerPath !== "")
             reads.push(`echo "gpu $(cat ${gpuPowerPath} 2>/dev/null)"`);
-        if (reads.length === 0)
-            return;
+        if (gpuUtilPath !== "")
+            reads.push(`echo "gpuutil $(cat ${gpuUtilPath} 2>/dev/null)"`);
         sampleProc.command = ["sh", "-c", "while :; do\n" + reads.join("\n") + "\nsleep 1\ndone\n"];
         sampleProc.running = true;
     }
@@ -179,6 +208,22 @@ done
         if (sep < 0)
             return;
         const kind = line.slice(0, sep);
+        if (kind === "cpuutil") {
+            // user nice system idle iowait irq softirq steal
+            const f = line.slice(sep + 1).trim().split(/\s+/).map(Number);
+            if (f.length < 8 || f.some(isNaN))
+                return;
+            const busy = f[0] + f[1] + f[2] + f[5] + f[6] + f[7];
+            const total = busy + f[3] + f[4];
+            if (lastCpuTotal > 0 && total > lastCpuTotal) {
+                const u = Math.max(0, Math.min(100, (busy - lastCpuBusy) / (total - lastCpuTotal) * 100));
+                cpuUtil = u;
+                cpuUtilSpark = cpuUtilSpark.concat([u]).slice(-sparkSize);
+            }
+            lastCpuBusy = busy;
+            lastCpuTotal = total;
+            return;
+        }
         const value = Number(line.slice(sep + 1));
         if (isNaN(value))
             return;
@@ -207,6 +252,10 @@ done
             gpuWatts = watts;
             gpuPeak = Math.max(gpuPeak * 0.995, watts);
             gpuSpark = gpuSpark.concat([watts]).slice(-sparkSize);
+        } else if (kind === "gpuutil") {
+            const u = Math.max(0, Math.min(100, value));
+            gpuUtil = u;
+            gpuUtilSpark = gpuUtilSpark.concat([u]).slice(-sparkSize);
         }
     }
 

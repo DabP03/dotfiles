@@ -701,6 +701,107 @@ Rectangle {
                 }
             }
         }
+
+        // ---- cpu / gpu utilization ----
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: root.cardSpacing
+
+            // CPU utilization card
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: cpuUtilCol.implicitHeight + 2 * root.cardPadding
+                radius: root.cardRadius
+                color: Colors.mantle
+
+                ColumnLayout {
+                    id: cpuUtilCol
+                    anchors.fill: parent
+                    anchors.margins: root.cardPadding
+                    spacing: 0
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        Text {
+                            Layout.fillWidth: true
+                            color: Colors.subtext0
+                            font.pixelSize: 13
+                            font.family: Options.font.family
+                            font.bold: true
+                            text: "CPU util"
+                        }
+                        Text {
+                            color: Colors.text
+                            font.pixelSize: 16
+                            font.family: Options.font.family
+                            font.bold: true
+                            text: Power.cpuUtil < 0 ? "—" : Math.round(Power.cpuUtil) + " %"
+                        }
+                    }
+
+                    LineChart {
+                        Layout.fillWidth: true
+                        Layout.topMargin: 8
+                        implicitHeight: 40
+                        data: Power.cpuUtilSpark
+                        yMin: 0
+                        yMax: 100
+                        lineColor: Colors.green
+                        lineWidth: 1.8
+                    }
+                }
+            }
+
+            // GPU utilization card
+            Rectangle {
+                visible: Power.hasGpuUtil
+                Layout.fillWidth: true
+                implicitHeight: gpuUtilCol.implicitHeight + 2 * root.cardPadding
+                radius: root.cardRadius
+                color: Colors.mantle
+
+                ColumnLayout {
+                    id: gpuUtilCol
+                    anchors.fill: parent
+                    anchors.margins: root.cardPadding
+                    spacing: 0
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        Text {
+                            Layout.fillWidth: true
+                            color: Colors.subtext0
+                            font.pixelSize: 13
+                            font.family: Options.font.family
+                            font.bold: true
+                            text: "GPU util"
+                        }
+                        Text {
+                            color: Colors.text
+                            font.pixelSize: 16
+                            font.family: Options.font.family
+                            font.bold: true
+                            text: Power.gpuUtil < 0 ? "—" : Math.round(Power.gpuUtil) + " %"
+                        }
+                    }
+
+                    LineChart {
+                        Layout.fillWidth: true
+                        Layout.topMargin: 8
+                        implicitHeight: 40
+                        data: Power.gpuUtilSpark
+                        yMin: 0
+                        yMax: 100
+                        lineColor: Colors.peach
+                        lineWidth: 1.8
+                    }
+                }
+            }
+        }
     }
 
     // Resync the brightness slider if an external tool moved it while the
