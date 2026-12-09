@@ -47,4 +47,32 @@ function _M.toggleDolphin()
 
 	hl.dispatch(hl.dsp.focus({ window = win }))
 end
+
+-- Toggle the external display between mirroring eDP-1 and extending.
+-- Flips the fallback monitor rule (output = "") at runtime: hl.monitor()
+-- replaces the rule by name and schedules REFRESH_MONITOR_STATES, so the
+-- change applies immediately without a config reload.
+function _M.toggleMirror()
+	local external
+	for _, mon in ipairs(hl.get_monitors()) do
+		if mon.name ~= "eDP-1" then
+			external = mon
+			break
+		end
+	end
+
+	if not external then
+		hl.notification.create({ text = "No external display connected", timeout = 2000 })
+		return
+	end
+
+	if external.is_mirror then
+		hl.monitor({ output = "", mirror = "" })
+	else
+		hl.monitor({ output = "", mirror = "eDP-1" })
+	end
+
+	-- let socket2 listeners know the layout changed
+	hl.dispatch(hl.dsp.event("displaymirror_toggled"))
+end
 return _M

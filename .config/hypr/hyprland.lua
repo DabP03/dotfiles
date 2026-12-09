@@ -246,6 +246,11 @@ hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.layout("promote"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
 hl.bind(mainMod .. " + C", hl.dsp.layout("fit expand"))
+
+-- Laptop only: toggle external display mirror/extend (see lua/scripts.lua)
+if hostname ~= "desktop" then
+	hl.bind(mainMod .. " + SHIFT + P", require("lua.scripts").toggleMirror)
+end
 hl.bind(mainMod .. " + CTRL + SHIFT + S", hl.dsp.exec_cmd("pkill -SIGUSR1 -f gpu-screen-recorder"))
 
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("qs ipc call wallpaperPicker toggle"))
