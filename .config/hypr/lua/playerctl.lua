@@ -1,4 +1,4 @@
-local whitelist = { spotify = true, tidal = true, strawberry = true, voxscripti = true, rox = true }
+local whitelist = { spotify = true, tidal = true, strawberry = true, voxscripti = true, rox = true, spotifast = true}
 local last_player = nil
 
 local function get_active_player()
@@ -24,7 +24,7 @@ end
 
 local function run(cmd)
     local player = get_active_player()
-    local player_flag = player and ("--player=" .. player) or ("--player=spotify,tidal-hifi,strawberry,voxscripti,rox")
+    local player_flag = player and ("--player=" .. player) or ("--player=spotify,tidal-hifi,strawberry,voxscripti,spotifast,rox")
     os.execute("playerctl " .. player_flag .. " " .. cmd)
 end
 

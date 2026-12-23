@@ -50,20 +50,20 @@ Singleton {
     // ---- status card text ----
     readonly property string statusText: {
         if (!isLaptopBattery)
-            return "No battery detected";
+            return qsTr("No battery detected");
         if (charging) {
             const t = formatDuration(timeToFull);
-            return t ? "Charging · " + t + " until full" : "Charging";
+            return t ? qsTr("Charging · %1 until full").arg(t) : qsTr("Charging");
         }
         if (state === UPowerDeviceState.FullyCharged)
-            return "Fully charged";
+            return qsTr("Fully charged");
         const t = formatDuration(timeToEmpty);
-        return t ? "Discharging · " + t + " left" : "Discharging";
+        return t ? qsTr("Discharging · %1 left").arg(t) : qsTr("Discharging");
     }
     readonly property string sourceText: {
         if (!isLaptopBattery)
-            return "Plugged in";
-        return charging ? "Charging" : "On battery";
+            return qsTr("Plugged in");
+        return charging ? qsTr("Charging") : qsTr("On battery");
     }
     function formatDuration(secs: real): string {
         if (!(secs > 0))
@@ -90,8 +90,9 @@ Singleton {
 
     property real cpuWatts: -1        // -1 = no sample yet
     property real gpuWatts: -1
-    property real cpuPeak: -1
-    property real gpuPeak: -1
+    // Decaying maximum (0.995 decay per sample), not a true peak.
+    property real cpuDecayingPeak: -1
+    property real gpuDecayingPeak: -1
 
     property var cpuSpark: []        // newest last, capped at sparkSize
     property var gpuSpark: []
@@ -102,7 +103,10 @@ Singleton {
     readonly property int sparkSize: 60
 
     property real lastUj: 0
-    property real lastSampleMs: 0
+    // Per-kind last-sample timestamp. A single shared timestamp is wrong:
+    // the sampler emits cpuutil before cpu in the same tick, so a shared
+    // timestamp makes the cpu dt ~milliseconds and inflates watts ~100x.
+    property var lastSampleMsByKind: ({})
     property real lastCpuBusy: 0     // /proc/stat jiffies, for the delta
     property real lastCpuTotal: 0
 
@@ -227,12 +231,13 @@ done
         const value = Number(line.slice(sep + 1));
         if (isNaN(value))
             return;
-
-        const now = Date.now();
-        const dt = lastSampleMs > 0 ? (now - lastSampleMs) / 1000 : 0;
-        lastSampleMs = now;
-
         if (kind === "cpu") {
+            const now = Date.now();
+            const prev = lastSampleMsByKind.cpu ?? 0;
+            const dt = prev > 0 ? (now - prev) / 1000 : 0;
+            const stamps = Object.assign({}, lastSampleMsByKind);
+            stamps.cpu = now;
+            lastSampleMsByKind = stamps;
             if (dt <= 0) {           // first sample: baseline only
                 lastUj = value;
                 return;
@@ -245,12 +250,13 @@ done
                 return;                   // wrapped but no range info: skip
             const watts = delta / 1e6 / dt;
             cpuWatts = watts;
-            cpuPeak = Math.max(cpuPeak * 0.995, watts);
+            cpuDecayingPeak = Math.max(cpuDecayingPeak * 0.995, watts);
             cpuSpark = cpuSpark.concat([watts]).slice(-sparkSize);
+            return;
         } else if (kind === "gpu") {
             const watts = value / 1e6;    // hwmon power is µW
             gpuWatts = watts;
-            gpuPeak = Math.max(gpuPeak * 0.995, watts);
+            gpuDecayingPeak = Math.max(gpuDecayingPeak * 0.995, watts);
             gpuSpark = gpuSpark.concat([watts]).slice(-sparkSize);
         } else if (kind === "gpuutil") {
             const u = Math.max(0, Math.min(100, value));
@@ -312,15 +318,13 @@ done
             backlightView.reload();
     }
 
-    Process {
-        id: brightnessWriteProc
-    }
-
+    // Write through the watched FileView instead of a shell string: no
+    // interpolation of backlightDir into `sh -c` at all.
     function setBrightness(percent: real) {
         if (!hasBrightness)
             return;
         const p = Math.max(1, Math.min(100, Math.round(percent)));
         const raw = Math.max(1, Math.round(backlightMax * p / 100));
-        brightnessWriteProc.exec(["sh", "-c", "echo " + raw + " > " + backlightDir + "/brightness"]);
+        backlightView.setText(String(raw));
     }
 }

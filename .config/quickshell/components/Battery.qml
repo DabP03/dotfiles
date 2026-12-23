@@ -13,7 +13,6 @@ import "../widgets/"
 Rectangle {
     id: root
     required property var bar
-    required property bool barDocked
     color: "transparent"
     implicitHeight: parent.implicitHeight - 16
     implicitWidth: icon.implicitWidth + percent.implicitWidth * Power.isLaptopBattery + 8 + 16 * !Power.isLaptopBattery
@@ -21,6 +20,9 @@ Rectangle {
 
     MouseArea {
         id: mouseArea1
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Battery")
         anchors.fill: parent
         hoverEnabled: true // Needed for scroll wheel detection
 

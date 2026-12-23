@@ -54,6 +54,8 @@ Singleton {
     }
 
     function setVolume(volume: real, node: PwNode): void {
+    // Raising (or setting) a volume unmutes intentionally: a muted
+    // sink should not stay muted when the user turns it up.
         if (node == undefined) {
             node = sink
         }
@@ -77,6 +79,7 @@ Singleton {
     }
 
     function increment(node: PwNode): void {
+    // Same unmute-on-raise behaviour as setVolume().
         if (node == undefined) {
             node = sink
         }
@@ -88,6 +91,7 @@ Singleton {
     }
 
     function decrement(node: PwNode): void {
+    // Same unmute-on-raise behaviour as setVolume().
         if (node == undefined) {
             node = sink
         }
@@ -114,7 +118,4 @@ Singleton {
         }
     }
 
-    Connections {
-		target: Pipewire.defaultAudioSink?.audio
-	}
 }

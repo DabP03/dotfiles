@@ -40,6 +40,9 @@ Item {
 
     MouseArea {
         id: mouseArea
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Active window")
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
@@ -70,7 +73,9 @@ Item {
 
         color: {
             let screenName = root.screen.name;
-            if ((root.monitor === 0 && screenName.includes("DP")) || (root.monitor === 1 && screenName.includes("HDMI")) && (appName.text.length !== 0)) {
+            if (appName.text.length !== 0
+                && ((root.monitor === 0 && screenName.includes("DP"))
+                    || (root.monitor === 1 && screenName.includes("HDMI")))) {
                 return mouseArea.containsMouse ? Qt.lighter(Colors.red, 1.1) : Colors.red
             } else {
                 return Colors.base
@@ -187,7 +192,7 @@ Item {
             break;
         }
         if (title.length > 30) {
-            title = title.substring(27) + "...";
+            title = title.substring(0, 27) + "...";
         }
 
         return title;

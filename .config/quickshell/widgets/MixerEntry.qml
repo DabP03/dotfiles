@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import Quickshell
 import Quickshell.Services.Pipewire
 
@@ -21,6 +21,8 @@ ColumnLayout {
     property real sliderScale: 1.0
     property color sliderColor: Colors.peach
     property bool containsMouse: (!decButton.containsMouse && !incButton.containsMouse && !slider.hovered && !audioSinkPercent.containsMouse)
+    readonly property bool hasAudio: node !== null && node !== undefined
+        && node.audio !== null && node.audio !== undefined
 
     spacing: 4
 
@@ -52,9 +54,11 @@ ColumnLayout {
             implicitHeight: root.buttonSize
             buttonColor: root.buttonColor
             buttonTextColor: root.buttonTextColor
+            accessibleName: qsTr("Decrease volume")
             buttonText: "-"
             onClick: () => {
-                Audio.decrement(node)
+                if (root.hasAudio)
+                    Audio.decrement(node)
             }
         }
 
@@ -62,10 +66,12 @@ ColumnLayout {
             id: slider
             implicitWidth: (root.sliderWidth - (root.buttonSize * 3) - (4 * 4) - audioSinkPercent.width) * root.sliderScale
             from: 0
-            value: Math.round(node.audio.volume * 100) / 100
+            value: root.hasAudio ? node.audio.volume : 0
             to: 1
+            enabled: root.hasAudio
             onMoved: () => {
-                Audio.setVolume(slider.position, node)
+                if (root.hasAudio)
+                    Audio.setVolume(slider.position, node)
             }
             background: Rectangle {
                 x: slider.leftPadding
@@ -98,7 +104,7 @@ ColumnLayout {
             Layout.alignment: Qt.AlignVCenter
             color: Colors.text
             font.bold: root.percentBold
-            text: Math.round(node.audio.volume * 100) + "%"
+            text: root.hasAudio ? Math.round(node.audio.volume * 100) + "%" : "0%"
         }
         StyledButton {
             id: incButton
@@ -106,9 +112,11 @@ ColumnLayout {
             implicitHeight: root.buttonSize
             buttonColor: root.buttonColor
             buttonTextColor: root.buttonTextColor
+            accessibleName: qsTr("Increase volume")
             buttonText: "+"
             onClick: () => {
-                Audio.increment(node)
+                if (root.hasAudio)
+                    Audio.increment(node)
             }
         }
 

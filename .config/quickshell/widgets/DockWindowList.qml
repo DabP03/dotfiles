@@ -96,6 +96,9 @@ Rectangle {
 
                 MouseArea {
                     id: rowMouse
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: row.modelData.title || ""
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
@@ -161,6 +164,9 @@ Rectangle {
 
                         MouseArea {
                             id: closeMouse
+                            activeFocusOnTab: true
+                            Accessible.role: Accessible.Button
+                            Accessible.name: qsTr("Close window")
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor

@@ -14,9 +14,12 @@ Rectangle{
     id: root
     color: "transparent"
     implicitHeight: parent.implicitHeight - 16
-    implicitWidth: 10 * 30
+    // 10 tiles of 30px + 9 gaps of 1px (RowLayout spacing) = 309, not 300.
+    implicitWidth: 10 * 30 + 9 * 1
     radius: 8
 
+    // Hyprland numbers HDMI workspaces from 11 on this setup; other
+    // monitors start at 1. This is a setup-specific convention.
     readonly property int offset: screen.name.includes("HDMI") ? 11 : 1
     readonly property int activeIndex: Hyprland.activeWsId - offset
     readonly property bool hasIndicator: activeIndex >= 0 && activeIndex < 10

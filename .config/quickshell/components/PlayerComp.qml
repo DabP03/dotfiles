@@ -15,7 +15,6 @@ Rectangle {
     id: root
     color: "transparent"
     required property var bar
-    required property bool barDocked
     implicitHeight: parent.implicitHeight - 16
     implicitWidth:(songInfo.implicitWidth + 28 + 8 + 20) * (Players.active != null)
     radius: 8
@@ -29,6 +28,9 @@ Rectangle {
 
     MouseArea {
         id: mouseArea
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Player")
         implicitHeight: parent.implicitHeight
         implicitWidth: parent.implicitWidth
         anchors.centerIn: parent

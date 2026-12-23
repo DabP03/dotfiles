@@ -33,6 +33,11 @@ Rectangle {
         : ""
 
     signal dismissed()
+    // Two-step confirm for destructive actions: first click arms "Confirm",
+    // second click re-checks the window identity before signalling.
+    property string pendingAction: ""
+
+    onToplevelChanged: pendingAction = ""
 
     readonly property real cardPadding: 12
     readonly property int cardRadius: 12
@@ -107,6 +112,9 @@ Rectangle {
 
         MouseArea {
             id: tileMouse
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: tile.label
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
@@ -162,7 +170,7 @@ Rectangle {
 
                     Text {
                         Layout.fillWidth: true
-                        text: root.appName !== "" ? root.appName : "Unknown window"
+                        text: root.appName !== "" ? root.appName : qsTr("Unknown window")
                         color: Colors.text
                         font.pixelSize: 16
                         font.family: Options.font.family
@@ -172,7 +180,7 @@ Rectangle {
 
                     Text {
                         Layout.fillWidth: true
-                        text: root.windowTitle !== "" ? root.windowTitle : "No title"
+                        text: root.windowTitle !== "" ? root.windowTitle : qsTr("No title")
                         color: Colors.subtext0
                         font.pixelSize: 12
                         font.family: Options.font.family
@@ -189,7 +197,7 @@ Rectangle {
                     Text {
                         id: stateText
                         anchors.centerIn: parent
-                        text: root.floating ? "Floating" : "Tiled"
+                        text: root.floating ? qsTr("Floating") : qsTr("Tiled")
                         color: root.floating ? Colors.yellow : Colors.subtext0
                         font.pixelSize: 11
                         font.family: Options.font.family
@@ -206,7 +214,7 @@ Rectangle {
             ActionTile {
                 Layout.fillWidth: true
                 icon: "dangerous"
-                label: "Kill"
+                label: root.pendingAction === "kill" ? qsTr("Confirm") : qsTr("Kill")
                 accent: Colors.red
                 onClicked: root.killWindow()
             }
@@ -214,7 +222,7 @@ Rectangle {
             ActionTile {
                 Layout.fillWidth: true
                 icon: "power_settings_new"
-                label: "Terminate"
+                label: root.pendingAction === "terminate" ? qsTr("Confirm") : qsTr("Terminate")
                 accent: Colors.blue
                 onClicked: root.terminateWindow()
             }
@@ -222,7 +230,7 @@ Rectangle {
             ActionTile {
                 Layout.fillWidth: true
                 icon: root.floating ? "grid_view" : "picture_in_picture_alt"
-                label: root.floating ? "Unfloat" : "Float"
+                label: root.floating ? qsTr("Unfloat") : qsTr("Float")
                 accent: Colors.yellow
                 onClicked: root.toggleFloating()
             }
@@ -231,7 +239,7 @@ Rectangle {
                 Layout.fillWidth: true
                 icon: root.pinned ? "keep_off" : "push_pin"
                 iconFill: root.pinned ? 0 : 1
-                label: root.pinned ? "Unpin" : "Pin"
+                label: root.pinned ? qsTr("Unpin") : qsTr("Pin")
                 accent: Colors.lavender
                 onClicked: root.togglePinned()
             }
@@ -242,24 +250,45 @@ Rectangle {
         return root.address !== "" ? `"address:${root.address}"` : "";
     }
 
+    // Re-check identity from the current IPC object on the confirming click:
+    // a stale `pid` from a closed window must never be signalled, and an
+    // empty address means we do not know which window this is.
+    function signalWindow(signalName: string): bool {
+        if (root.address === "" || root.pid <= 0)
+            return false;
+        const ipc = root.toplevel?.lastIpcObject;
+        if (!ipc || String(ipc.address) !== root.address
+                || Number(ipc.pid) !== root.pid)
+            return false;
+        signalProcess.exec(["/usr/bin/kill", signalName, String(root.pid)]);
+        return true;
+    }
+
     function killWindow() {
-        if (root.pid <= 0)
+        if (root.pendingAction !== "kill") {
+            if (root.address !== "" && root.pid > 0)
+                root.pendingAction = "kill";
             return;
-        // SIGKILL cannot be caught or ignored.
-        signalProcess.exec(["/usr/bin/kill", "-KILL", String(root.pid)]);
-        root.dismissed();
+        }
+        root.pendingAction = "";
+        if (signalWindow("-KILL"))
+            root.dismissed();
     }
 
     function terminateWindow() {
-        if (root.pid <= 0)
+        if (root.pendingAction !== "terminate") {
+            if (root.address !== "" && root.pid > 0)
+                root.pendingAction = "terminate";
             return;
-        // SIGTERM lets the application clean up before exiting.
-        signalProcess.exec(["/usr/bin/kill", "-TERM", String(root.pid)]);
-        root.dismissed();
+        }
+        root.pendingAction = "";
+        if (signalWindow("-TERM"))
+            root.dismissed();
     }
 
     function toggleFloating() {
         if (root.address === "")
+        root.pendingAction = "";
             return;
         // Use the state shown on the tile, not "toggle", so the action always
         // does what its label says even if the refresh is a moment behind.
@@ -270,6 +299,7 @@ Rectangle {
 
     function togglePinned() {
         if (root.address === "")
+        root.pendingAction = "";
             return;
         // Hyprland only pins floating windows. When pinning a tiled window,
         // float it first. "on" rather than "toggle" keeps this idempotent.

@@ -19,13 +19,6 @@ Scope {
 
             Component.onCompleted: Idle.setWindow(panelWindow)
 
-            readonly property bool monitorHasWindows: {
-                const mon = Hyprland.monitors.values.find(m => m.name === modelData.name)
-                if (!mon) return false
-                const wsId = Hyprland.workspacesWindows[mon.id]
-                const ws = Hyprland.workspaces.values.find(w => w.id === wsId)
-                return !(ws !== undefined && ws.toplevels.values.length !== 0)
-            }
 
             property var modelData
             screen: modelData
@@ -49,41 +42,29 @@ Scope {
                 implicitWidth: parent.width
                 color: Colors.base
                 radius: 0
-
-                border.color: Colors.peach
-                border.width: Options.borderWidth
-
                 anchors {
                     top: parent.top
                     left: parent.left
                     right: parent.right
                 }
 
+                // Bottom accent line only (the old inner Rectangle covered
+                // the outer border on three sides, leaving this one).
                 Rectangle {
-                    color: Colors.base
-                    implicitHeight: parent.height - 2
-                    implicitWidth: parent.width
+                    height: Options.borderWidth
+                    width: parent.width
+                    color: Colors.peach
                     anchors {
-                        top: parent.top
+                        bottom: parent.bottom
                         left: parent.left
                         right: parent.right
                     }
                 }
 
-                // ClockComp {
-                //     id: clock
-                //     visible: {
-                //         return Players.active != null
-                //     }
-                //     anchors.verticalCenter: parent.verticalCenter
-                //     anchors.right: battery.left
-                //     anchors.rightMargin: Options.margin.inner
-                // }
 
                 Tray {
                     id: tray
 
-                    barDocked: panelWindow.monitorHasWindows
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: battery.left
                     anchors.rightMargin: Options.margin.inner
@@ -95,14 +76,12 @@ Scope {
                     bar: panelWindow
                     anchors.centerIn: parent
                     anchors.verticalCenter: parent.verticalCenter
-                    barDocked: panelWindow.monitorHasWindows
 
                 }
 
                 Battery {
                     id: battery
                     bar: panelWindow
-                    barDocked: panelWindow.monitorHasWindows
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: audio.left
                     anchors.rightMargin: Options.margin.inner
@@ -111,7 +90,6 @@ Scope {
                 AudioComp {
                     id: audio
                     bar: panelWindow
-                    barDocked: panelWindow.monitorHasWindows
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: network.left
                     anchors.rightMargin: Options.margin.inner
@@ -128,7 +106,6 @@ Scope {
                 DashComp {
                     id: dash
                     bar: panelWindow
-                    barDocked: panelWindow.monitorHasWindows
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: parent.right
                     anchors.rightMargin: Options.margin.outer

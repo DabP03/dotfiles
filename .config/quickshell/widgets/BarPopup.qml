@@ -30,14 +30,16 @@ PopupWindow {
     // Defaults to implicitHeight, so popups that don't care behave as before.
     property real bodyHeight: implicitHeight
 
-    // 0 = tucked into the bar, 1 = fully shown
-    property real progress: 0
+    PopupAnim {
+        id: lifecycle
+        popup: popup
+    }
 
-    // Lifecycle: 0 closed · 1 entering · 2 open · 3 leaving. The surface stays
-    // mapped for its whole life, so the exit is ours to animate instead of the
-    // compositor's fade-out on unmap.
-    property int phase: 0
-    readonly property bool live: phase > 0
+    // Lifecycle state lives in PopupAnim; these aliases keep the
+    // existing popup.phase / popup.progress / popup.live API.
+    property alias progress: lifecycle.progress
+    property alias phase: lifecycle.phase
+    property alias live: lifecycle.live
 
     visible: implicitWidth > 0 && implicitHeight > 0
     // Input follows the revealed part, so a growing popup can't be clicked in
@@ -48,28 +50,20 @@ PopupWindow {
     implicitHeight: 200
     color: "transparent"
 
-    // How much of the body is revealed, measured from the popup's top edge,
-    // which sits `overlap` px above the bar's bottom edge. 0 = tucked in the bar.
-    // No alpha animation: a hfading popup let the wallpaper bleed through and
-    // flattened base and mantle into the same grey.
-    property real reveal: 0
-
+    // Lifecycle is owned by PopupAnim; open/close only add the
+    // focus grab on top of it.
     function open() {
-        exitAnim.stop()
-        popup.phase = 1
+        lifecycle.openAnim()
         grab.active = true
-        enterAnim.restart()
     }
 
     function close() {
         if (popup.phase === 0 || popup.phase === 3)
-        return;
-        enterAnim.stop()
-        popup.phase = 3
-        exitAnim.restart()
+            return
+        lifecycle.closeAnim()
     }
 
-    function toggle() { popup.live ? popup.close() : popup.open() }
+    function toggle() { lifecycle.toggleAnim() }
 
     anchor.item: target
     anchor.rect.x: 0
@@ -127,27 +121,4 @@ PopupWindow {
         NumberAnimation { duration: Motion.grow; easing.type: Motion.inOut }
     }
 
-    SequentialAnimation {
-        id: enterAnim
-        NumberAnimation {
-            target: popup; property: "progress"; to: 1
-            duration: Motion.popIn; easing.type: Motion.arrive
-        }
-        onFinished: popup.phase = 2
-    }
-
-    SequentialAnimation {
-        id: exitAnim
-        NumberAnimation {
-            target: popup; property: "progress"; to: 0
-            duration: Motion.popOut; easing.type: Motion.leave
-        }
-        PauseAnimation { duration: 50 }
-        ScriptAction {
-            script: {
-                popup.phase = 0
-                grab.active = false
-            }
-        }
-    }
 }

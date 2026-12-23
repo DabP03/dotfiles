@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
-import "../widgets"
-import "../config"
+import "../widgets/"
+import "../config/"
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
@@ -9,8 +9,10 @@ import QtQuick
 
 MouseArea {
     id: root
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: root.item && root.item.title ? root.item.title : ""
 
-    required property bool barDocked
     required property SystemTrayItem item
     required property var bar
 
@@ -43,11 +45,11 @@ MouseArea {
 
         source: {
             let icon = root.item.icon;
-            if (icon.includes("?path=")) {
+            if (typeof icon === "string" && icon.includes("?path=")) {
                 const [name, path] = icon.split("?path=");
                 icon = `file://${path}/${name.slice(name.lastIndexOf("/") + 1)}`;
             }
-            return icon;
+            return typeof icon === "string" ? icon : "";
         }
         asynchronous: true
         anchors.fill: parent

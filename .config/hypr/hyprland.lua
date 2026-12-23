@@ -1,7 +1,7 @@
 -- Variables
 local hostname = require("lua.scripts").getHostname()
 local terminal = "ghostty"
--- local fileManager = "dolphin"
+local fileManager = "luciole"
 local menu = "vicinae toggle"
 local webBrowser = "zen-browser"
 
@@ -237,8 +237,8 @@ hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" 
 local mainMod = "SUPER"
 
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
-hl.bind(mainMod .. " + E", require("lua.scripts").toggleDolphin)
-hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("dolphin"))
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager, { float = false }))
+hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(webBrowser))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
@@ -440,7 +440,7 @@ hl.window_rule({
 hl.window_rule({
 	name = "File Picker",
 	match = {
-		class = "^(org.freedesktop.impl.portal.desktop.kde)$",
+		class = "^(dev.noctalia.luciole.chooser)$",
 	},
 	float = true,
 	size = { "(monitor_w*0.72)", "(monitor_h*0.72)" },
@@ -458,9 +458,9 @@ hl.window_rule({
 })
 
 hl.window_rule({
-	name = "Dolphin",
+	name = "File manager",
 	match = {
-		class = "^(org.kde.dolphin)$",
+		class = "^(dev.noctalia.luciole)$",
 	},
 	float = true,
 	size = { "(monitor_w*0.72)", "(monitor_h*0.72)" },

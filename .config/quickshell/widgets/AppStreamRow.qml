@@ -108,6 +108,7 @@ Rectangle {
             spacing: 4
 
             SmallButton {
+                accessibleName: qsTr("Decrease volume")
                 buttonText: "-"
                 onClick: () => Audio.decrement(root.node)
             }
@@ -124,11 +125,13 @@ Rectangle {
             }
 
             SmallButton {
+                accessibleName: qsTr("Increase volume")
                 buttonText: "+"
                 onClick: () => Audio.increment(root.node)
             }
 
             SmallButton {
+                accessibleName: qsTr("Toggle mute")
                 buttonText: root.muted ? "volume_off" : "volume_up"
                 buttonTextColor: root.muted ? Colors.peach : Colors.subtext0
                 fontFamily: Options.font.iconFamily

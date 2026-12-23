@@ -12,7 +12,8 @@ import QtQuick
 Singleton {
     id: root
 
-    readonly property var plLocale: Qt.locale("pl_PL")
+    // User's locale, not a hardcoded Polish one.
+    readonly property var locale: Qt.locale()
 
     // Set while the dash is open.
     property bool showSeconds: false
@@ -23,9 +24,8 @@ Singleton {
 
     readonly property string date: Qt.formatDateTime(minuteClock.date, "dd.MM.yyyy")
 
-    readonly property int maxFancyDateLen: 168
 
-    readonly property string fancyDate: minuteClock.date.toLocaleDateString(plLocale, "dd MMMM yyyy")
+    readonly property string fancyDate: minuteClock.date.toLocaleDateString(locale, "dd MMMM yyyy")
 
     readonly property string year: Qt.formatDateTime(minuteClock.date, "yyyy")
 

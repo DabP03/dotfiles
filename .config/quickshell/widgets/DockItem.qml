@@ -178,6 +178,9 @@ Item {
 
     MouseArea {
         id: mouseArea
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: root.item && root.item.name ? root.item.name : ""
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: root.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor

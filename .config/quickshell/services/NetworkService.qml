@@ -16,7 +16,6 @@ pragma Singleton
 //   - wiredDevice             : read hasLink / linkSpeed / name / address / network directly
 
 import QtQuick
-import QtQml
 import Quickshell
 import Quickshell.Networking
 

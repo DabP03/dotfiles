@@ -11,6 +11,9 @@ import "../widgets/"
 Rectangle {
     id: root
     required property var bar
+    // Guard every wiredDevice dereference below: bindings inside
+    // wiredPanel are evaluated even when the panel is invisible.
+    readonly property bool wiredReady: NetworkService.wiredDevice !== null
     color: "transparent"
     implicitHeight: parent.implicitHeight - 16
     implicitWidth: icon.implicitWidth + 25; 
@@ -18,6 +21,9 @@ Rectangle {
 
     MouseArea {
         id: mouseArea1
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Network")
         anchors.fill: parent
         hoverEnabled: true // Needed for scroll wheel detection
 
@@ -158,9 +164,9 @@ Rectangle {
                         font.family: Options.font.family
                         font.bold: true
                         font.pixelSize: 18
-                        text: NetworkService.activeKind === "wired" ? "Wired connection"
+                        text: NetworkService.activeKind === "wired" && NetworkService.wiredReady ? qsTr("Wired connection")
                         : NetworkService.activeKind === "wifi" ? NetworkService.activeWifiNetwork.name 
-                        : "Not connected" 
+                        : qsTr("Not connected")
                     }
 
                     Text {
@@ -169,13 +175,14 @@ Rectangle {
                         font.family: Options.font.family
                         font.bold: false
                         font.pixelSize: 12
-                        text: NetworkService.activeKind === "wired" ? "Ethernet" + " - " + NetworkService.wiredDevice.linkSpeed + "Mbit/s"
-                        : NetworkService.activeKind === "wifi" ? "Wifi" + " - " + Math.floor(NetworkService.activeSignalStrength * 100) + "%"
-                        : "Connect to a network" 
+                        text: NetworkService.activeKind === "wired" && NetworkService.wiredReady ? qsTr("%1 - %2 Mbit/s").arg("Ethernet").arg(NetworkService.wiredDevice.linkSpeed)
+                        : NetworkService.activeKind === "wifi" ? qsTr("Wifi - %1%").arg(Math.floor(NetworkService.activeSignalStrength * 100))
+                        : qsTr("Connect to a network")
                     }
                 }
                 ToggleSwitch {
                     id: wifiSwitch
+                    accessibleName: qsTr("Wi-Fi")
                     visible: NetworkService.wifiDevice !== null
                     anchors {
                         verticalCenter: iconRect.verticalCenter
@@ -228,7 +235,7 @@ Rectangle {
                             font.family: Options.font.family
                             font.bold: true
                             font.pixelSize: 16
-                            text: "Ethernet"
+                            text: qsTr("Ethernet")
                         }
 
                         Text {
@@ -237,7 +244,7 @@ Rectangle {
                             font.family: Options.font.family
                             font.bold: false
                             font.pixelSize: 12
-                            text: NetworkService.wiredDevice.name + " - " + NetworkService.wiredDevice.address
+                            text: NetworkService.wiredReady ? NetworkService.wiredDevice.name + " - " + NetworkService.wiredDevice.address : ""
                         }
                     }
 
@@ -251,18 +258,18 @@ Rectangle {
                         implicitWidth: wiredIndicator.implicitWidth + 16
                         implicitHeight: wiredIndicator.implicitHeight + 16
                         radius: Options.radius / 2
-                        color: NetworkService.wiredDevice.connected ? Colors.blue : Colors.surface1
+                            color: NetworkService.wiredReady && NetworkService.wiredDevice.connected ? Colors.blue : Colors.surface1
 
                         Text {
                             id: wiredIndicator
                             anchors {
                                 centerIn: parent
                             }
-                            color: NetworkService.wiredDevice.connected ? Colors.base : Colors.text
+                            color: NetworkService.wiredReady && NetworkService.wiredDevice.connected ? Colors.base : Colors.text
                             font.family: Options.font.family
                             font.bold: true
                             font.pixelSize: 12
-                            text: NetworkService.wiredDevice.connected ? "Link Up" : "Link Down"
+                            text: NetworkService.wiredReady && NetworkService.wiredDevice.connected ? qsTr("Link Up") : qsTr("Link Down")
                         }
                     }
                 }
@@ -280,7 +287,7 @@ Rectangle {
                     font.family: Options.font.family
                     font.bold: true
                     font.pixelSize: 16
-                    text: "Wi-Fi Networks"
+                    text: qsTr("Wi-Fi Networks")
                 }
 
                 WifiNetworkList {

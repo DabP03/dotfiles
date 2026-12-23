@@ -12,7 +12,6 @@ import "../widgets/"
 
 Rectangle {
     id: root
-    required property bool barDocked
     required property var bar
     color: "transparent"
     implicitHeight: parent.implicitHeight - 16
@@ -21,6 +20,9 @@ Rectangle {
 
     MouseArea {
         id: mouseArea1
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Dash")
         anchors.fill: parent
         hoverEnabled: true // Needed for scroll wheel detection
 
@@ -110,6 +112,20 @@ Rectangle {
                 Process {
                     id: process
                 }
+                // Two-step confirm for destructive actions: first click arms
+                // the action, second click runs it. Any other action
+                // resets the pending one.
+                property string pendingAction: ""
+                function runConfirmed(action: string, argv: list<string>): void {
+                    if (pendingAction === action) {
+                        pendingAction = "";
+                        process.exec(argv);
+                    } else {
+                        pendingAction = action;
+                    }
+                }
+                // Fresh popup load = fresh confirm state.
+                Component.onCompleted: pendingAction = ""
                 Rectangle {
                     id: calendarPanel
                     anchors {
@@ -222,6 +238,7 @@ Rectangle {
                             fontSize: 18
                             fontFamily: Options.font.iconFamily
                             buttonText: "lock"
+                            accessibleName: qsTr("Lock")
                             onClick: () => {
                                 process.exec(["hyprlock"])
                             }
@@ -237,8 +254,9 @@ Rectangle {
                             fontFamily: Options.font.iconFamily
                             fontSize: 18
                             buttonText: "logout"
+                            accessibleName: qsTr("Log out")
                             onClick: () => {
-                                process.exec(["systemctl", "exit"])
+                                menu.runConfirmed("logout", ["systemctl", "exit"])
                             }
                         }
 
@@ -252,8 +270,9 @@ Rectangle {
                             fontFamily: Options.font.iconFamily
                             fontSize: 18
                             buttonText: "restart_alt"
+                            accessibleName: qsTr("Restart")
                             onClick: () => {
-                                process.exec(["systemctl", "reboot"])
+                                menu.runConfirmed("reboot", ["systemctl", "reboot"])
                             }
                         }
 
@@ -266,9 +285,10 @@ Rectangle {
                             buttonTextColor: Colors.base
                             fontFamily: Options.font.iconFamily
                             buttonText: "mode_off_on"
+                            accessibleName: qsTr("Power off")
                             fontSize: 18
                             onClick: () => {
-                                process.exec(["systemctl", "poweroff"])
+                                menu.runConfirmed("poweroff", ["systemctl", "poweroff"])
                             }
                         }
                     }
@@ -346,7 +366,7 @@ Rectangle {
                             font.family: Options.font.family
                             font.bold: true
                             font.pixelSize: 18
-                            text: "Idle Inhibitor" 
+                            text: qsTr("Idle Inhibitor")
                         }
 
                         Text {
@@ -355,13 +375,14 @@ Rectangle {
                             font.family: Options.font.family
                             font.bold: false
                             font.pixelSize: 12
-                            text: "Blocks lock and sleep" 
+                            text: qsTr("Blocks lock and sleep")
                         }
                     }
 
                     ToggleSwitch {
                         id: idleSwitch
                         backColor: Colors.lavender
+                        accessibleName: qsTr("Idle Inhibitor")
                         anchors {
                             verticalCenter: idleIconRect.verticalCenter
                             rightMargin: 12
@@ -444,7 +465,7 @@ Rectangle {
                             font.family: Options.font.family
                             font.bold: true
                             font.pixelSize: 18
-                            text: "Do Not Disturb" 
+                            text: qsTr("Do Not Disturb")
                         }
 
                         Text {
@@ -453,13 +474,14 @@ Rectangle {
                             font.family: Options.font.family
                             font.bold: false
                             font.pixelSize: 12
-                            text: "Notifications are silent" 
+                            text: qsTr("Notifications are silent")
                         }
                     }
 
                     ToggleSwitch {
                         id: dndSwitch
                         backColor: Colors.lavender
+                        accessibleName: qsTr("Do Not Disturb")
                         anchors {
                             verticalCenter: dndIconRect.verticalCenter
                             rightMargin: 12

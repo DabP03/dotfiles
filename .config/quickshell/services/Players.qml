@@ -105,8 +105,15 @@ Singleton {
 
         if (candidatePlaying) return candidatePlaying
 
-        // Hold the last known playing player during the brief gap between tracks
-        if (lastConfirmedPlaying) return lastConfirmedPlaying
+        // Hold the last known playing player during the brief gap between
+        // tracks, but only while it is still in `list`: a player that has
+        // exited must not keep `active` pointing at a removed object.
+        if (lastConfirmedPlaying) {
+            for (const p of list) {
+                if (p === lastConfirmedPlaying)
+                    return lastConfirmedPlaying;
+            }
+        }
 
         if (props.manualActive) return props.manualActive
 
@@ -121,6 +128,7 @@ Singleton {
         "strawberry",
         "vox scripti",
         "rox",
+        "spotifast"
     ]
     readonly property string songInfo: {
         if (!active || !active.trackTitle) return ""
@@ -136,6 +144,7 @@ Singleton {
         "spotify": "spotify",
         "tidal-hifi": "tidal-hifi",
         "strawberry": "org.strawberrymusicplayer.strawberry",
+        "spotifast" : "spotifast",
         "rox": "rox",
     })
     readonly property var playerNames: ({
@@ -143,6 +152,7 @@ Singleton {
         "tidal-hifi": "Tidal",
         "strawberry": "Strawberry",
         "vox scripti": "Vox Scripti",
+        "spotifast" : "Spotifast",
         "rox": "rox"
     })
 
@@ -173,10 +183,6 @@ Singleton {
         return String(id).toLowerCase()
     }
 
-    function getActive(prop: string): string {
-        const active = root.active;
-        return active ? active[prop] ?? "Invalid property" : "No active player";
-    }
 
     function changeVolume(amount: real): void {
         const active = root.active;
@@ -210,9 +216,6 @@ Singleton {
         }
     }
 
-    function list(): string {
-        return root.list.map(p => root.getIdentity(p)).join("\n");
-    }
 
     function play(): void {
         const active = root.active;
@@ -248,30 +251,11 @@ Singleton {
         root.active?.stop();
     }
 
-    function getPlaybackIcon(player: MprisPlayer): string {
-        if (player.canPlay && player.canPause && player.canControl) {
-            switch (player.playbackState) {
-                case MprisPlaybackState.Playing:
-                return ""
-                break;
-                case MprisPlaybackState.Paused:
-                case MprisPlaybackState.Stopped:
-                return ""
-                break;
-            }
-        }
-    }
 
-    Connections {
-        target: active
-
-        function onPostTrackChanged() {
-            if (active.trackArtist != "" && active.trackTitle != "") {
-                songInfo = qsTr("%1 - %2").arg(active.trackTitle).arg(active.trackArtist)
-            }
-            positionTimer.active()
-        }
-    }
+    // No Connections handler here: `songInfo` is a declarative binding
+    // (lines 126-131) and an imperative `songInfo = ...` would permanently
+    // tear that binding down. Position nudging is handled by
+    // positionTimer's `running` binding below.
 
     // MPRIS players rarely push position updates on their own, so nudge it
     // along manually while something is playing (see Quickshell docs for

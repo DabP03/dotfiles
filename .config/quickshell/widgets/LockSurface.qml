@@ -1,7 +1,7 @@
 import Quickshell
 import Quickshell.Services.Notifications
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
 import "root:/config/"
@@ -35,6 +35,9 @@ Rectangle {
         { icon: "refresh", label: qsTr("reboot"), cmd: ["systemctl", "reboot"] },
         { icon: "power", label: qsTr("power off"), cmd: ["systemctl", "poweroff"] },
     ]
+    // Two-step confirm for suspend/reboot/power-off: first click arms
+    // the action, second click runs it.
+    property string pendingAction: ""
 
     // ── wallpaper: painted by the surface itself; awww's own draw does not
     // survive the session lock (Hyprland shows black underneath). ──
@@ -42,6 +45,10 @@ Rectangle {
         anchors.fill: parent
         source: Wallpaper.current
         fillMode: Image.PreserveAspectCrop
+        // Decode at the surface size, not at source resolution: a 4K
+        // wallpaper would otherwise decode to ~33 MB on every lock.
+        sourceSize.width: Math.max(1, Math.round(parent.width))
+        sourceSize.height: Math.max(1, Math.round(parent.height))
         // Synchronous: one decode hitch at lock, cached afterwards — no
         // async-loader texture surprises under the lock surface.
         asynchronous: false
@@ -143,7 +150,7 @@ Rectangle {
 
             Text {
                 Layout.alignment: Qt.AlignHCenter
-                text: clock.date.toLocaleDateString(Time.plLocale, "dddd · dd.MM.yyyy")
+                text: clock.date.toLocaleDateString(Time.locale, "dddd · dd.MM.yyyy")
                 font.family: Options.font.family
                 font.pixelSize: 15
                 font.bold: true
@@ -274,7 +281,14 @@ Rectangle {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: Quickshell.execDetached(modelData.cmd)
+                            onClicked: {
+                                if (root.pendingAction === modelData.label) {
+                                    root.pendingAction = "";
+                                    Quickshell.execDetached(modelData.cmd);
+                                } else {
+                                    root.pendingAction = modelData.label;
+                                }
+                            }
                         }
 
                         Accessible.role: Accessible.Button

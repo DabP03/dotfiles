@@ -13,7 +13,6 @@ import "../widgets/"
 Rectangle {
     id: root
     required property var bar
-    required property bool barDocked
     color: "transparent"
     implicitHeight: parent.implicitHeight - 16
     implicitWidth: audioText.implicitWidth + audioIcon.implicitWidth + micIcon.implicitWidth + micText.implicitWidth + separator.implicitWidth + 30
@@ -28,6 +27,9 @@ Rectangle {
 
     MouseArea {
         id: mouseArea1
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Output volume")
         implicitWidth: parent.implicitWidth / 2
         implicitHeight: parent.implicitHeight
         anchors {
@@ -47,6 +49,9 @@ Rectangle {
 
     MouseArea {
         id: mouseArea2
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Input volume")
         implicitWidth: parent.implicitWidth / 2
         implicitHeight: parent.implicitHeight
         anchors {
@@ -281,7 +286,7 @@ Rectangle {
                             font.family: Options.font.family
                             font.bold: false
                             font.pixelSize: 12
-                            text: "Output" 
+                            text: qsTr("Output")
                         }
                     }
 
@@ -428,7 +433,7 @@ Rectangle {
                             font.family: Options.font.family
                             font.bold: false
                             font.pixelSize: 12
-                            text: "Input" 
+                            text: qsTr("Input")
                         }
                     }
 
@@ -511,139 +516,6 @@ Rectangle {
                     }
                 }
 
-                // ColumnLayout {
-                //     id: mainRow
-                //     anchors {
-                //         horizontalCenter: parent.horizontalCenter
-                //         top: topBorder.bottom
-                //         topMargin: 8
-                //     }
-                //     spacing: 8
-                //
-                //     ColumnLayout {
-                //         id: outputColumn
-                //         spacing: 4
-                //
-                //         Text {
-                //             Layout.alignment: Qt.AlignHCenter
-                //             text: "Output"
-                //             color: Colors.text
-                //             opacity: 0.6
-                //             font.bold: true
-                //             font.pixelSize: Options.font.size - 3
-                //             font.family: Options.font.family
-                //         }
-                //
-                //         MixerEntry {
-                //             id: mixerMain
-                //             node: Audio.sink
-                //             name: Audio.sink.nickname
-                //         }
-                //     }
-                //
-                //     Rectangle {
-                //         Layout.fillWidth: true
-                //         Layout.topMargin: 4
-                //         Layout.bottomMargin: 4
-                //         implicitHeight: Options.borderWidth
-                //         color: Colors.surface0
-                //     }
-                //
-                //     ColumnLayout {
-                //         id: inputColumn
-                //         spacing: 4
-                //
-                //         Text {
-                //             Layout.alignment: Qt.AlignHCenter
-                //             text: "Input"
-                //             color: Colors.text
-                //             opacity: 0.6
-                //             font.bold: true
-                //             font.pixelSize: Options.font.size - 3
-                //             font.family: Options.font.family
-                //         }
-                //
-                //         MixerEntry {
-                //             id: mixerMainMic
-                //             node: Audio.source
-                //             name: Audio.source.nickname
-                //         }
-                //     }
-                // }
-
-                // Rectangle {
-                //     id: separator2
-                //     anchors {
-                //         horizontalCenter: parent.horizontalCenter
-                //         top: outputPanel.bottom
-                //         topMargin: 8
-                //     }
-                //     implicitHeight: 3
-                //     implicitWidth: playerMenu.implicitWidth * .9
-                //     color: Colors.peach
-                // }
-                //
-                // ScrollView {
-                //     id: scrollView
-                //     implicitWidth: popup.implicitWidth - 2
-                //     implicitHeight: Math.min(repeaterColumn.implicitHeight, 220)
-                //     clip: false
-                //     anchors {
-                //         horizontalCenter: parent.horizontalCenter
-                //         top: separator2.bottom
-                //         topMargin: 4
-                //     }
-                //
-                //     ScrollBar.vertical.policy: ScrollBar.AlwaysOff
-                //
-                //     ColumnLayout {
-                //         id: repeaterColumn
-                //         spacing: 12
-                //         anchors {
-                //             top: parent.top
-                //             horizontalCenter: parent.horizontalCenter
-                //         }
-                //
-                //         Repeater {
-                //             id: repeater
-                //             model: Audio.groupedSinks
-                //
-                //             function itemsContainMouse() {
-                //                 let sharedState = false
-                //                 for (let i = 0; i < repeater.count; i++) {
-                //                     let item = repeater.itemAt(i)
-                //                     sharedState = sharedState || (item && item.containsMouse)
-                //                 }
-                //                 return sharedState
-                //             }
-                //
-                //
-                //             ColumnLayout {
-                //                 id: groupDelegate
-                //                 required property var modelData
-                //                 required property int index
-                //                 Layout.alignment: Qt.AlignHCenter
-                //                 spacing: 16
-                //
-                //                 property bool containsMouse: groupItem.containsMouse
-                //
-                //                 MixerGroup {
-                //                     id: groupItem
-                //                     appName: groupDelegate.modelData.appName
-                //                     nodes: groupDelegate.modelData.nodes
-                //                 }
-                //
-                //                 Rectangle {
-                //                     visible: groupDelegate.index < repeater.count - 1
-                //                     Layout.fillWidth: true
-                //                     Layout.leftMargin: 24
-                //                     implicitHeight: Options.borderWidth
-                //                     color: Colors.surface0
-                //                 }
-                //             }
-                //         }
-                //     }
-                // }
             }
         }
     }

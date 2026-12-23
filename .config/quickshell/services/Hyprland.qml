@@ -22,21 +22,17 @@ Singleton {
     readonly property HyprlandMonitor focusedMonitor: Hyprland.focusedMonitor
     readonly property int activeWsId: focusedWorkspace?.id ?? 1
     property list<int> workspacesWindows: []
-    readonly property bool hasVisibleToplevels: {
-        let ret = true
-        for (let i = 0; i < workspacesWindows.length; i++) {
-            const wsId = workspacesWindows[i]
-            const ws = workspaces.values.find(w => w.id === wsId)
-            if (ws && ws.toplevels.values.length !== 0) {
-                ret = false
-                break
-            }
-        }
-        return ret
-    }
 
+    // Only workspaces that actually have windows; Workspace.qml colours
+    // tiles from this, so listing every workspace id made every tile
+    // look "filled".
     readonly property var filledWsIds: {
-        return workspaces.values.map(ws => ws.id)
+        const out = [];
+        for (const ws of workspaces.values) {
+            if (ws.toplevels && ws.toplevels.values.length > 0)
+                out.push(ws.id);
+        }
+        return out;
     }
 
 
@@ -61,7 +57,10 @@ Singleton {
             if (event.name.endsWith("v2"))
                 return;
 
-            getWindowsNum.running = true;
+            // Coalesce bursts of raw events: only start `hyprctl` when it
+            // is not already running, instead of spawning one per event.
+            if (!getWindowsNum.running)
+                getWindowsNum.running = true;
             if (event.name.includes("mon"))
                 Hyprland.refreshMonitors();
             else if (event.name.includes("workspace"))
@@ -76,10 +75,19 @@ Singleton {
         command: ["hyprctl", "monitors", "-j"]
         stdout: StdioCollector {
             onStreamFinished: () => {
-                const out = JSON.parse(this.text);
+                let out;
+                try {
+                    out = JSON.parse(this.text);
+                } catch (e) {
+                    return;
+                }
+                if (!Array.isArray(out))
+                    return;
                 let newMap = []
                 for (let i = 0; i < out.length; i++) {
-                    newMap[out[i].id] = out[i].activeWorkspace.id  // monitorId → wsId
+                    const wsId = out[i]?.activeWorkspace?.id;
+                    if (wsId !== undefined)
+                        newMap[out[i].id] = wsId  // monitorId → wsId
                 }
                 root.workspacesWindows = newMap  // triggers reactive update
             }

@@ -59,6 +59,9 @@ Rectangle {
 
         MouseArea {
             id: mouse
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: row.label
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
@@ -105,7 +108,7 @@ Rectangle {
         }
 
         MenuRow {
-            label: root.item && root.item.pinned ? "Unpin from dock" : "Pin to dock"
+            label: root.item && root.item.pinned ? qsTr("Unpin from dock") : qsTr("Pin to dock")
             onClicked: {
                 DockService.togglePin(root.item);
                 root.closeRequested();
@@ -122,7 +125,7 @@ Rectangle {
 
         MenuRow {
             visible: root.item && root.item.windows && root.item.windows.length > 0
-            label: "Close all windows"
+            label: qsTr("Close all windows")
             danger: true
             onClicked: {
                 DockService.closeAll(root.item);

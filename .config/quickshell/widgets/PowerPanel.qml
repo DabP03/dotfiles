@@ -41,12 +41,12 @@ Rectangle {
 
     // Profile tile data (mockup: .prof / DESC)
     readonly property var profileTiles: [
-        { profile: PowerProfile.PowerSaver, accent: Colors.green, icon: "nest_eco_leaf", label: "Power saver",
-          desc: "Power saver — longest battery" },
-        { profile: PowerProfile.Balanced, accent: Colors.blue, icon: "sliders", label: "Balanced",
-          desc: "Balanced — standard performance" },
-        { profile: PowerProfile.Performance, accent: Colors.peach, icon: "bolt", label: "Performance",
-          desc: "Performance — max speed" }
+        { profile: PowerProfile.PowerSaver, accent: Colors.green, icon: "nest_eco_leaf", label: qsTr("Power saver"),
+          desc: qsTr("Power saver — longest battery") },
+        { profile: PowerProfile.Balanced, accent: Colors.blue, icon: "sliders", label: qsTr("Balanced"),
+          desc: qsTr("Balanced — standard performance") },
+        { profile: PowerProfile.Performance, accent: Colors.peach, icon: "bolt", label: qsTr("Performance"),
+          desc: qsTr("Performance — max speed") }
     ]
 
     // One of the three profile tiles; the selected one carries its accent.
@@ -93,6 +93,9 @@ Rectangle {
 
         MouseArea {
             id: tileMouse
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: tile.label
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
@@ -131,6 +134,9 @@ Rectangle {
 
         MouseArea {
             id: segMouse
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: seg.label
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
@@ -229,7 +235,7 @@ Rectangle {
                         font.pixelSize: 24
                         font.family: Options.font.family
                         font.bold: true
-                        text: Power.isLaptopBattery ? Math.round(Power.percentage * 100) + "%" : "AC power"
+                        text: Power.isLaptopBattery ? Math.round(Power.percentage * 100) + "%" : qsTr("AC power")
                     }
                     Text {
                         Layout.fillWidth: true
@@ -278,7 +284,7 @@ Rectangle {
                     font.pixelSize: 13
                     font.family: Options.font.family
                     font.bold: true
-                    text: "Power profile"
+                    text: qsTr("Power profile")
                 }
 
                 RowLayout {
@@ -291,21 +297,21 @@ Rectangle {
                         profile: PowerProfile.PowerSaver
                         accent: Colors.green
                         icon: "nest_eco_leaf"
-                        label: "Power saver"
+                        label: qsTr("Power saver")
                     }
                     ProfileTile {
                         Layout.fillWidth: true
                         profile: PowerProfile.Balanced
                         accent: Colors.blue
                         icon: "sliders"
-                        label: "Balanced"
+                        label: qsTr("Balanced")
                     }
                     ProfileTile {
                         Layout.fillWidth: true
                         profile: PowerProfile.Performance
                         accent: Colors.peach
                         icon: "bolt"
-                        label: "Performance"
+                        label: qsTr("Performance")
                     }
                 }
 
@@ -356,7 +362,7 @@ Rectangle {
                         font.pixelSize: 13
                         font.family: Options.font.family
                         font.bold: true
-                        text: "Brightness"
+                        text: qsTr("Brightness")
                     }
                     Text {
                         color: Colors.text
@@ -457,7 +463,7 @@ Rectangle {
                         font.pixelSize: 13
                         font.family: Options.font.family
                         font.bold: true
-                        text: "Battery history"
+                        text: qsTr("Battery history")
                     }
 
                     Rectangle {   // segmented toggle
@@ -472,12 +478,12 @@ Rectangle {
                             spacing: 2
 
                             SegButton {
-                                label: "Charge"
+                                label: qsTr("Charge")
                                 active: historyCard.series === "charge"
                                 onClicked: historyCard.series = "charge"
                             }
                             SegButton {
-                                label: "Power"
+                                label: qsTr("Power")
                                 active: historyCard.series === "power"
                                 onClicked: historyCard.series = "power"
                             }
@@ -559,14 +565,14 @@ Rectangle {
                                 color: Colors.subtext0
                                 font.pixelSize: 11
                                 font.family: Options.font.family
-                                text: "6 h ago"
+                                text: qsTr("6 h ago")
                             }
                             Text {
                                 anchors.centerIn: parent
                                 color: Colors.subtext0
                                 font.pixelSize: 11
                                 font.family: Options.font.family
-                                text: "3 h"
+                                text: qsTr("3 h")
                             }
                             Text {
                                 anchors.right: parent.right
@@ -574,7 +580,7 @@ Rectangle {
                                 color: Colors.subtext0
                                 font.pixelSize: 11
                                 font.family: Options.font.family
-                                text: "now"
+                                text: qsTr("now")
                             }
                         }
                     }
@@ -584,6 +590,7 @@ Rectangle {
 
         // ---- cpu / gpu power ----
         RowLayout {
+            visible: Power.hasCpuPower || Power.hasGpuPower
             Layout.fillWidth: true
             spacing: root.cardSpacing
 
@@ -611,7 +618,7 @@ Rectangle {
                             font.pixelSize: 13
                             font.family: Options.font.family
                             font.bold: true
-                            text: "CPU power"
+                            text: qsTr("CPU power")
                         }
                         Text {
                             color: Colors.text
@@ -629,7 +636,7 @@ Rectangle {
                         implicitHeight: 40
                         data: Power.cpuSpark
                         yMin: 0
-                        yMax: Math.max(20, Math.ceil(Power.cpuPeak / 10) * 10 + 5)
+                        yMax: Math.max(20, Math.ceil(Power.cpuDecayingPeak / 10) * 10 + 5)
                         lineColor: Colors.blue
                         lineWidth: 1.8
                     }
@@ -639,7 +646,7 @@ Rectangle {
                         color: Colors.subtext0
                         font.pixelSize: 11
                         font.family: Options.font.family
-                        text: Power.cpuPeak >= 0 ? "peak " + Math.round(Power.cpuPeak) + " W" : ""
+                        text: Power.cpuDecayingPeak >= 0 ? qsTr("peak %1 W").arg(Math.round(Power.cpuDecayingPeak)) : ""
                     }
                 }
             }
@@ -668,7 +675,7 @@ Rectangle {
                             font.pixelSize: 13
                             font.family: Options.font.family
                             font.bold: true
-                            text: "GPU power"
+                            text: qsTr("GPU power")
                         }
                         Text {
                             color: Colors.text
@@ -686,7 +693,7 @@ Rectangle {
                         implicitHeight: 40
                         data: Power.gpuSpark
                         yMin: 0
-                        yMax: Math.max(20, Math.ceil(Power.gpuPeak / 10) * 10 + 5)
+                        yMax: Math.max(20, Math.ceil(Power.gpuDecayingPeak / 10) * 10 + 5)
                         lineColor: Colors.mauve
                         lineWidth: 1.8
                     }
@@ -696,7 +703,7 @@ Rectangle {
                         color: Colors.subtext0
                         font.pixelSize: 11
                         font.family: Options.font.family
-                        text: Power.gpuPeak >= 0 ? "peak " + Math.round(Power.gpuPeak) + " W" : ""
+                        text: Power.gpuDecayingPeak >= 0 ? qsTr("peak %1 W").arg(Math.round(Power.gpuDecayingPeak)) : ""
                     }
                 }
             }
@@ -730,7 +737,7 @@ Rectangle {
                             font.pixelSize: 13
                             font.family: Options.font.family
                             font.bold: true
-                            text: "CPU util"
+                            text: qsTr("CPU util")
                         }
                         Text {
                             color: Colors.text
@@ -778,7 +785,7 @@ Rectangle {
                             font.pixelSize: 13
                             font.family: Options.font.family
                             font.bold: true
-                            text: "GPU util"
+                            text: qsTr("GPU util")
                         }
                         Text {
                             color: Colors.text

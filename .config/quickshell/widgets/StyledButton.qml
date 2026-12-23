@@ -16,9 +16,15 @@ Rectangle {
     property var fontFamily: Options.font.family
     property int fill: 0
     property var fontSize: Options.font.size
+    // Human-readable name for screen readers; defaults to buttonText
+    // (an icon glyph for icon buttons, so set it where it matters).
+    property string accessibleName: ""
 
     MouseArea {
         id: mouseArea
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: root.accessibleName !== "" ? root.accessibleName : root.buttonText
         anchors.fill: parent
         hoverEnabled: true // Needed for scroll wheel detection
 

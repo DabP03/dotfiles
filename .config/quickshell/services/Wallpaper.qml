@@ -48,14 +48,6 @@ Singleton {
         apply(folder.get(i, "filePath"));
     }
 
-    // // Re-apply the saved wallpaper without a transition (call once from Bar.qml).
-    // function restore(): void {
-    //     Quickshell.execDetached(["mkdir", "-p", Quickshell.stateDir]);
-    //     if (!saved.current)
-    //         return;
-    //     root.current = saved.current;
-    //     run(saved.current, ["--transition-type", "none"]);
-    // }
 
     // Ask awww what is actually displayed (in case something else changed it).
     function refresh(): void {
@@ -85,7 +77,6 @@ Singleton {
         running: true
         onTriggered: {
             root.random()
-            console.log("Zmiana tapety")
         }
     }
 
@@ -149,19 +140,6 @@ Singleton {
         }
     }
 
-    // // ---- persistence ----
-    // FileView {
-    //     id: stateFile
-    //     path: Quickshell.statePath("wallpaper.json")
-    //     blockLoading: true
-    //     printErrors: false
-    //     onAdapterUpdated: writeAdapter()
-    //
-    //     JsonAdapter {
-    //         id: saved
-    //         property string current: ""
-    //     }
-    // }
 
     // ---- IPC: qs ipc call wallpaper <function> ----
     IpcHandler {

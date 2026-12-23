@@ -6,7 +6,6 @@ import "../widgets"
 Item {
     id: root
 
-    required property bool barDocked
     readonly property Repeater items: items
     required property var bar
 
@@ -28,7 +27,6 @@ Item {
 
             TrayItem {
                 required property SystemTrayItem modelData
-                barDocked: root.barDocked
                 item: modelData
                 bar: root.bar
             }

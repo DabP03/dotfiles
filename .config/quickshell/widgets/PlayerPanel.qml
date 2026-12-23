@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import Quickshell
 import Quickshell.Services.Mpris
 
@@ -59,7 +59,7 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         visible: !root.hasPlayer
-        text: "Nothing playing"
+        text: qsTr("Nothing playing")
         color: Colors.subtext0
         font.family: Options.font.family
         font.pixelSize: Options.font.size

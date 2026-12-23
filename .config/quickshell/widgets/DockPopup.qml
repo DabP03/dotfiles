@@ -17,10 +17,18 @@ PopupWindow {
 
     readonly property Item contentItem: loader.item
 
+    PopupAnim {
+        id: lifecycle
+        popup: popup
+    }
+
+    // Lifecycle state lives in PopupAnim; these aliases keep the
+    // existing popup.phase / popup.progress / popup.live API.
+    property alias progress: lifecycle.progress
+    property alias phase: lifecycle.phase
+    property alias live: lifecycle.live
+    // Visible height of the content (animated by the Behavior below).
     property real bodyHeight: implicitHeight
-    property real progress: 0
-    property int phase: 0
-    readonly property bool live: phase > 0
 
     visible: target !== null && implicitWidth > 0 && implicitHeight > 0
     mask: Region { item: (popup.phase === 1 || popup.phase === 2) ? container : noInput }
@@ -32,23 +40,19 @@ PopupWindow {
     function open() {
         if (!target)
             return;
-        exitAnim.stop();
-        popup.phase = 1;
+        lifecycle.openAnim();
         grab.active = true;
         popup.anchor.updateAnchor();
-        enterAnim.restart();
     }
 
     function close() {
         if (popup.phase === 0 || popup.phase === 3)
             return;
-        enterAnim.stop();
-        popup.phase = 3;
-        exitAnim.restart();
+        lifecycle.closeAnim();
     }
 
     function toggle() {
-        popup.live ? popup.close() : popup.open();
+        lifecycle.toggleAnim();
     }
 
     onTargetChanged: {
@@ -114,33 +118,4 @@ PopupWindow {
         }
     }
 
-    SequentialAnimation {
-        id: enterAnim
-        NumberAnimation {
-            target: popup
-            property: "progress"
-            to: 1
-            duration: Motion.popIn
-            easing.type: Motion.arrive
-        }
-        onFinished: popup.phase = 2
-    }
-
-    SequentialAnimation {
-        id: exitAnim
-        NumberAnimation {
-            target: popup
-            property: "progress"
-            to: 0
-            duration: Motion.popOut
-            easing.type: Motion.leave
-        }
-        PauseAnimation { duration: 50 }
-        ScriptAction {
-            script: {
-                popup.phase = 0;
-                grab.active = false;
-            }
-        }
-    }
 }

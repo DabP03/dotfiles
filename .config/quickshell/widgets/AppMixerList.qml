@@ -69,7 +69,7 @@ Item {
 
         Text {
             Layout.fillWidth: true
-            text: "Applications"
+            text: qsTr("Applications")
             color: Colors.subtext0
             font.family: Options.font.family
             font.pixelSize: Options.font.size - 1
@@ -77,7 +77,7 @@ Item {
         }
 
         Text {
-            text: root.streamCount + (root.streamCount === 1 ? " stream" : " streams")
+            text: root.streamCount === 1 ? qsTr("%1 stream").arg(root.streamCount) : qsTr("%1 streams").arg(root.streamCount)
             color: Colors.subtext0
             font.family: Options.font.family
             font.pixelSize: 12

@@ -55,6 +55,9 @@ Rectangle {
     }
     MouseArea {
         id: mouseArea
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Workspace %1").arg(value)
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton
         hoverEnabled: true // Needed for scroll wheel detection

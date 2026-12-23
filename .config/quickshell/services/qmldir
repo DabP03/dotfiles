@@ -1,0 +1,10 @@
+singleton Audio Audio.qml
+singleton DockService DockService.qml
+singleton Hyprland Hyprland.qml
+singleton Idle Idle.qml
+singleton NetworkService NetworkService.qml
+singleton NotificationService NotificationService.qml
+singleton Players Players.qml
+singleton Power Power.qml
+singleton Time Time.qml
+singleton Wallpaper Wallpaper.qml

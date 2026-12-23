@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import Quickshell.Networking
 
 import "../config/"
@@ -184,7 +184,7 @@ Item {
                     }
 
                     RowButton {
-                        visible: row.modelData.known && !row.busy && !row.isPending
+                        accessibleName: qsTr("Forget")
                         buttonText: "Forget"
                         buttonColor: Colors.surface1
                         buttonTextColor: Colors.text
@@ -192,6 +192,7 @@ Item {
                     }
 
                     RowButton {
+                        accessibleName: qsTr("Disconnect")
                         visible: row.modelData.connected && !row.busy
                         buttonText: "Disconnect"
                         buttonColor: Colors.surface1
@@ -200,6 +201,7 @@ Item {
                     }
 
                     RowButton {
+                        accessibleName: qsTr("Connect")
                         visible: !row.modelData.connected && row.supported && !row.busy && !row.isPending
                         buttonText: "Connect"
                         buttonColor: Colors.blue
@@ -218,7 +220,7 @@ Item {
                         id: field
                         Layout.fillWidth: true
                         Layout.preferredHeight: 34
-                        placeholderText: "Password"
+                        placeholderText: qsTr("Password")
                         placeholderTextColor: Colors.subtext0
                         echoMode: row.showPassword ? TextInput.Normal : TextInput.Password
                         selectByMouse: true
@@ -243,7 +245,7 @@ Item {
                     }
 
                     RowButton {
-                        buttonText: row.showPassword ? "Hide" : "Show"
+                        buttonText: row.showPassword ? qsTr("Hide") : qsTr("Show")
                         buttonColor: Colors.surface1
                         buttonTextColor: Colors.text
                         onClick: () => row.showPassword = !row.showPassword
@@ -255,7 +257,7 @@ Item {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     text: row.localHint !== "" ? row.localHint
-                        : "That password didn’t work. Check it and try again."
+                        : qsTr("That password didn’t work. Check it and try again.")
                     color: Colors.peach
                     font.family: Options.font.family
                     font.pixelSize: 12
@@ -269,14 +271,14 @@ Item {
                     Item { Layout.fillWidth: true }
 
                     RowButton {
-                        buttonText: "Cancel"
+                        buttonText: qsTr("Cancel")
                         buttonColor: Colors.surface1
                         buttonTextColor: Colors.text
                         onClick: () => NetworkService.cancelPassword()
                     }
 
                     RowButton {
-                        buttonText: "Connect"
+                        buttonText: qsTr("Connect")
                         buttonColor: Colors.blue
                         buttonTextColor: Colors.base
                         onClick: () => row.submit()
@@ -293,10 +295,10 @@ Item {
         color: Colors.subtext0
         font.family: Options.font.family
         font.pixelSize: Options.font.size
-        text: !NetworkService.wifiDevice ? "No Wi-Fi adapter found"
-            : !NetworkService.wifiEnabled ? "Wi-Fi is off"
-            : NetworkService.scanning ? "Scanning…"
-            : "No networks found"
+        text: !NetworkService.wifiDevice ? qsTr("No Wi-Fi adapter found")
+            : !NetworkService.wifiEnabled ? qsTr("Wi-Fi is off")
+            : NetworkService.scanning ? qsTr("Scanning…")
+            : qsTr("No networks found")
     }
 
     // ── last error ──

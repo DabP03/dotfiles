@@ -25,7 +25,10 @@ Singleton {
     }
 
     function setWindow(window: QtObject): void {
-        idleInhibitor.window = window
+        // First PanelWindow wins: every Variants delegate calls this, and
+        // the last one would otherwise steal the inhibitor's window.
+        if (!idleInhibitor.window)
+            idleInhibitor.window = window
     }
 
     IdleMonitor {

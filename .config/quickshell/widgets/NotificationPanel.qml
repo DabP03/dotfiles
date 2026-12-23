@@ -16,7 +16,7 @@ Rectangle {
 
     readonly property real maxImplicitHeight: 12 + header.implicitHeight + 8 + maxListHeight + 12
 
-    // visible: NotificationService.hasNotifications
+    visible: NotificationService.hasNotifications
     color: Colors.mantle
     radius: Options.radius
 
@@ -57,7 +57,7 @@ Rectangle {
         }
 
         Text {
-            text: "Notifications"
+            text: qsTr("Notifications")
             color: Colors.text
             font.family: Options.font.family
             font.pixelSize: Options.font.size

@@ -237,7 +237,7 @@ Scope {
                             topMargin: 10
                             horizontalCenter: parent.horizontalCenter
                         }
-                        text: Wallpaper.model.count === 0 ? "No images in ~/.wallpapers" : (list.currentIndex >= 0 ? Wallpaper.model.get(list.currentIndex, "fileName") : "")
+                        text: Wallpaper.model.count === 0 ? qsTr("No images in ~/.wallpapers") : (list.currentIndex >= 0 ? Wallpaper.model.get(list.currentIndex, "fileName") : "")
                         color: Colors.text
                         font.family: Options.font.family
                         font.pixelSize: Options.font.size
@@ -249,7 +249,7 @@ Scope {
                             bottomMargin: 14
                             horizontalCenter: parent.horizontalCenter
                         }
-                        text: "h/l move  ·  enter apply  ·  q close"
+                        text: qsTr("h/l move  ·  enter apply  ·  q close")
                         color: Colors.overlay1
                         font.family: Options.font.family
                         font.pixelSize: Options.font.size - 3

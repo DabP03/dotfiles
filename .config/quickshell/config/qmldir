@@ -1,0 +1,3 @@
+singleton Colors Colors.qml
+singleton Motion Motion.qml
+singleton Options Options.qml

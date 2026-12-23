@@ -16,6 +16,7 @@ Rectangle {
 
     property bool checked: false
     property string backColor: Colors.blue
+    property string accessibleName: ""
     signal clicked()
 
     implicitWidth: 44
@@ -49,8 +50,11 @@ Rectangle {
     }
 
     MouseArea {
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Switch
+        Accessible.name: root.accessibleName !== "" ? root.accessibleName
+            : (root.checked ? qsTr("on") : qsTr("off"))
         anchors.fill: parent
-        enabled: root.enabled
         cursorShape: Qt.PointingHandCursor
         onClicked: root.clicked()
     }
