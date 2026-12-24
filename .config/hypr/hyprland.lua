@@ -43,8 +43,10 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
-hl.env("XDG_MENU_PREFIX", "arch-")
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+if hostname == "desktop" then
+	hl.env("XDG_MENU_PREFIX", "arch-")
+end
 
 -- On Start
 -- require("lua.scripts").randomiseWallpaper(1800000)
@@ -57,7 +59,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("wl-paste --type text --watch cliphist")
 	hl.exec_cmd("wl-paste --type image --watch cliphist")
 	hl.exec_cmd("awww-daemon")
-	hl.exec_cmd("/usr/bin/gnome-keyring-daemon --start --components=pkcs11,secrets,ssh")
+	hl.exec_cmd("gnome-keyring-daemon --start --components=pkcs11,secrets,ssh")
 	hl.exec_cmd("systemctl --user start hyprpolkitagent")
 	hl.exec_cmd("vicinae server")
 	hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme 'catppuccin-frappe-dark-cursors'")

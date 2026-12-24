@@ -1,14 +1,17 @@
-source /usr/share/zsh/scripts/zplug/init.zsh
+# zplug is only available on Arch/CachyOS; NixOS provides plugins natively.
+if [[ -f /usr/share/zsh/scripts/zplug/init.zsh ]]; then
+    source /usr/share/zsh/scripts/zplug/init.zsh
 
-zplug "plugins/git",   from:oh-my-zsh
-zplug "plugins/github",   from:oh-my-zsh
-zplug "plugins/fzf",   from:oh-my-zsh
-zplug "plugins/dirhistory",   from:oh-my-zsh
-zplug "plugins/fancy-ctrl-z",   from:oh-my-zsh
-zplug "zsh-users/zsh-autosuggestions", defer:2
-zplug "hlissner/zsh-autopair", defer:2
-zplug "zdharma-continuum/fast-syntax-highlighting", defer:2
-zplug "jeffreytse/zsh-vi-mode"
+    zplug "plugins/git",   from:oh-my-zsh
+    zplug "plugins/github",   from:oh-my-zsh
+    zplug "plugins/fzf",   from:oh-my-zsh
+    zplug "plugins/dirhistory",   from:oh-my-zsh
+    zplug "plugins/fancy-ctrl-z",   from:oh-my-zsh
+    zplug "zsh-users/zsh-autosuggestions", defer:2
+    zplug "hlissner/zsh-autopair", defer:2
+    zplug "zdharma-continuum/fast-syntax-highlighting", defer:2
+    zplug "jeffreytse/zsh-vi-mode"
+fi
 
 zstyle ':completion:*' menu select
 
@@ -101,7 +104,9 @@ function git_all() {
     git commit -m "$1"
     git push
 }
-zplug load
+if (( $+functions[zplug] )); then
+    zplug load
+fi
 
 # Force a steady block cursor
 # 2 = steady block, 4 = steady underline, 6 = steady bar
