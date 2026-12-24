@@ -1,8 +1,34 @@
-vim.pack.add({
-	{ src = "https://github.com/Saghen/blink.cmp", version = vim.version.range('>=1.0'), },
-	{ src = "https://github.com/Saghen/blink.pairs", version = "v0.5.0" },
-	{ src = "https://github.com/Saghen/blink.indent" },
-})
+-- Skip plugins already provided by a system package manager (e.g. Home
+-- Manager/Nix). `vim.pack.add` calls :packadd with the plugin name, which
+-- would otherwise add a second copy of the same plugin to 'runtimepath'.
+local function module_available(lua_module)
+	return #vim.api.nvim_get_runtime_file("lua/" .. lua_module:gsub("%.", "/") .. "/init.lua", false) > 0
+end
+
+local pack_specs = {
+	{
+		module = "blink.cmp",
+		spec = { name = "blink.cmp", src = "https://github.com/Saghen/blink.cmp", version = vim.version.range('>=1.0') },
+	},
+	{
+		module = "blink.pairs",
+		spec = { name = "blink.pairs", src = "https://github.com/Saghen/blink.pairs", version = "v0.5.0" },
+	},
+	{
+		module = "blink.indent",
+		spec = { name = "blink.indent", src = "https://github.com/Saghen/blink.indent" },
+	},
+}
+
+local to_add = {}
+for _, item in ipairs(pack_specs) do
+	if not module_available(item.module) then
+		table.insert(to_add, item.spec)
+	end
+end
+if #to_add > 0 then
+	vim.pack.add(to_add)
+end
 
 require("blink.indent").setup({
 	blocked = {
