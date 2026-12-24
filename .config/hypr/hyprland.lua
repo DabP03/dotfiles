@@ -1,7 +1,7 @@
 -- Variables
 local hostname = require("lua.scripts").getHostname()
 local terminal = "ghostty"
-local fileManager = "luciole"
+local fileManager = "dolphin"
 local menu = "vicinae toggle"
 local webBrowser = "zen-browser"
 
@@ -62,7 +62,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("gnome-keyring-daemon --start --components=pkcs11,secrets,ssh")
 	hl.exec_cmd("systemctl --user start hyprpolkitagent")
 	hl.exec_cmd("vicinae server")
-	hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme 'catppuccin-frappe-dark-cursors'")
+	hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme 'Bibata-Modern-Catppuccin-Frappe'")
 	hl.exec_cmd("easyeffects -w")
 	hl.exec_cmd("syncthing")
 	hl.exec_cmd("keepassxc --minimized")
