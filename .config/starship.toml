@@ -1,24 +1,22 @@
 # "$schema" = 'https://starship.rs/config-schema.json'
 
 palette = "catppuccin_frappe"
-# add_newline = false
-# $package\
 
 format = """\
 [](yellow)\
 $username\
+$hostname\
+[ ](bg:yellow)\
 [](bg:peach fg:yellow)\
 $directory\
 [](bg:red fg:peach)\
 $git_branch\
 [ ](red)\
+$nix_shell\
 $line_break\
 $character"""
 
 [character]
-# success_symbol = "[](bold green)"
-# error_symbol = "[](bold red)"
-# vimcmd_symbol = "[](bold green)"
 success_symbol = "[>>](bold green)"
 error_symbol = "[>>](bold red)"
 vimcmd_symbol = "[<<](bold green)"
@@ -33,90 +31,22 @@ format = "[ $path ]($style)"
 show_always = true
 style_user = "bg:yellow fg:bold base"
 style_root = "bg:yellow fg:bold base"
-format = "[$user ]($style)"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = true
+style = "bg:yellow fg:bold base"
+format = "[@$hostname]($style)"
 
 [git_branch]
 symbol = " "
 style = "bg:red fg:bold base"
 format = '[ $symbol$branch(:$remote_branch)]($style)'
 
-[os.symbols]
-Alpaquita = " "
-Alpine = " "
-AlmaLinux = " "
-Amazon = " "
-Android = " "
-Arch = " "
-Artix = " "
-CentOS = " "
-Debian = " "
-DragonFly = " "
-Emscripten = " "
-EndeavourOS = " "
-Fedora = " "
-FreeBSD = " "
-Garuda = "󰛓 "
-Gentoo = " "
-HardenedBSD = "󰞌 "
-Illumos = "󰈸 "
-Kali = " "
-Linux = " "
-Mabox = " "
-Macos = " "
-Manjaro = " "
-Mariner = " "
-MidnightBSD = " "
-Mint = " "
-NetBSD = " "
-NixOS = " "
-OpenBSD = "󰈺 "
-openSUSE = " "
-OracleLinux = "󰌷 "
-Pop = " "
-Raspbian = " "
-Redhat = " "
-RedHatEnterprise = " "
-RockyLinux = " "
-Redox = "󰀘 "
-Solus = "󰠳 "
-SUSE = " "
-Ubuntu = " "
-Unknown = " "
-Void = " "
-Windows = "󰍲 "
-
-[package]
-symbol = "󰏗 "
-
-[perl]
-symbol = " "
-
-[php]
-symbol = " "
-
-[pijul_channel]
-symbol = " "
-
-[python]
-symbol = " "
-
-[rlang]
-symbol = "󰟔 "
-
-[ruby]
-symbol = " "
-
-[rust]
-symbol = " "
-
-[scala]
-symbol = " "
-
-[swift]
-symbol = " "
-
-[zig]
-symbol = " "
+[nix_shell]
+symbol = " "
+style = "bg:blue fg:bold base"
+format = "[](blue)[ $symbol$state( \\($name\\)) ]($style)[ ](blue)"
 
 [palettes.catppuccin_frappe]
 rosewater = "#f2d5cf"
@@ -145,4 +75,3 @@ surface0 = "#414559"
 base = "#303446"
 mantle = "#292c3c"
 crust = "#232634"
-
