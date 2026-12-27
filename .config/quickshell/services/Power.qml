@@ -138,7 +138,9 @@ Singleton {
                         }
                     }
                 }
-                root.startSampler();
+                root.discoveryDone = true;
+                if (root.samplerUsers > 0)
+                    root.startSamplerLoop();
             }
         }
     }
@@ -185,7 +187,26 @@ for b in /sys/class/backlight/*/; do
 done
 `
 
-    // Resident 1 Hz sampler: one sh process for the whole shell.
+    // Resident 1 Hz sampler: one sh process, started only while a power
+    // panel is open (see acquireSampler). The bar pill needs only UPower,
+    // so watts/sparks cost nothing for the rest of the session. A refcount
+    // covers one panel per monitor being open at the same time.
+    property int samplerUsers: 0
+    property bool discoveryDone: false
+
+    function acquireSampler() {
+        samplerUsers++;
+        if (samplerUsers === 1 && discoveryDone)
+            startSamplerLoop();
+    }
+
+    function releaseSampler() {
+        if (samplerUsers > 0)
+            samplerUsers--;
+        if (samplerUsers === 0)
+            sampleProc.running = false;
+    }
+
     Process {
         id: sampleProc
         stdout: SplitParser {
@@ -193,7 +214,9 @@ done
         }
     }
 
-    function startSampler() {
+    function startSamplerLoop() {
+        if (sampleProc.running)
+            return;
         const reads = [];
         // /proc/stat is universal: CPU utilization runs everywhere.
         reads.push(`echo "cpuutil $(head -1 /proc/stat | tr -s ' ' | cut -d' ' -f2-)"`);
@@ -205,6 +228,16 @@ done
             reads.push(`echo "gpuutil $(cat ${gpuUtilPath} 2>/dev/null)"`);
         sampleProc.command = ["sh", "-c", "while :; do\n" + reads.join("\n") + "\nsleep 1\ndone\n"];
         sampleProc.running = true;
+    }
+
+    // Append one sample, trimming in place, then return a copy: assigning
+    // the same (mutated) array back would not re-fire the property
+    // notification the chart bindings depend on.
+    function pushSpark(arr, value) {
+        arr.push(value);
+        if (arr.length > sparkSize)
+            arr.splice(0, arr.length - sparkSize);
+        return arr.slice();
     }
 
     function sampleLine(line: string) {
@@ -222,7 +255,7 @@ done
             if (lastCpuTotal > 0 && total > lastCpuTotal) {
                 const u = Math.max(0, Math.min(100, (busy - lastCpuBusy) / (total - lastCpuTotal) * 100));
                 cpuUtil = u;
-                cpuUtilSpark = cpuUtilSpark.concat([u]).slice(-sparkSize);
+                cpuUtilSpark = pushSpark(cpuUtilSpark, u);
             }
             lastCpuBusy = busy;
             lastCpuTotal = total;
@@ -251,17 +284,17 @@ done
             const watts = delta / 1e6 / dt;
             cpuWatts = watts;
             cpuDecayingPeak = Math.max(cpuDecayingPeak * 0.995, watts);
-            cpuSpark = cpuSpark.concat([watts]).slice(-sparkSize);
+            cpuSpark = pushSpark(cpuSpark, watts);
             return;
         } else if (kind === "gpu") {
             const watts = value / 1e6;    // hwmon power is µW
             gpuWatts = watts;
             gpuDecayingPeak = Math.max(gpuDecayingPeak * 0.995, watts);
-            gpuSpark = gpuSpark.concat([watts]).slice(-sparkSize);
+            gpuSpark = pushSpark(gpuSpark, watts);
         } else if (kind === "gpuutil") {
             const u = Math.max(0, Math.min(100, value));
             gpuUtil = u;
-            gpuUtilSpark = gpuUtilSpark.concat([u]).slice(-sparkSize);
+            gpuUtilSpark = pushSpark(gpuUtilSpark, u);
         }
     }
 
@@ -285,7 +318,10 @@ done
     function sampleHistory() {
         if (isLaptopBattery && percentage >= 0)
             batteryHistory = batteryHistory.concat([percentage * 100]).slice(-historySize);
-        if (cpuWatts >= 0 || gpuWatts >= 0) {
+        // Power history only accumulates while the sampler runs (panel open);
+        // recording the last watts after it stops would fill the chart with
+        // stale values. Battery % above is UPower-only and always sampled.
+        if (sampleProc.running && (cpuWatts >= 0 || gpuWatts >= 0)) {
             const total = (cpuWatts >= 0 ? cpuWatts : 0) + (gpuWatts >= 0 ? gpuWatts : 0);
             powerHistory = powerHistory.concat([total]).slice(-historySize);
         }

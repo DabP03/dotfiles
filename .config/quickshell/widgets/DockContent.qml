@@ -322,6 +322,9 @@ Item {
                     id: delegateRoot
 
                     required property var modelData
+                    // Repeater-provided position in `items`. Pinned items
+                    // come first, so this is also the index in `pinnedIds`.
+                    required property int index
 
                     readonly property var liveItem: DockService.itemByKey(modelData.key)
                     readonly property bool isSeparator: (liveItem || modelData).separator === true
@@ -332,16 +335,6 @@ Item {
                         ? 1 + 0.5 * Math.exp(-(distance * distance) / (2 * 55 * 55))
                         : 1
 
-                    // Position in `items`. Pinned items come first, so this is
-                    // also the item's index in `pinnedIds`.
-                    readonly property int itemIndex: {
-                        const list = root.items;
-                        for (let i = 0; i < list.length; i++) {
-                            if (list[i].key === delegateRoot.modelData.key)
-                                return i;
-                        }
-                        return -1;
-                    }
                     readonly property bool isDragged: root.dragActive
                         && delegateRoot.modelData.key === root.dragKey
                     // The dragged tile follows the pointer; neighbours slide one
@@ -354,12 +347,12 @@ Item {
                         if (!delegateRoot.isPinned)
                             return 0;
                         if (root.dragFromIndex < root.dragTargetIndex
-                                && delegateRoot.itemIndex > root.dragFromIndex
-                                && delegateRoot.itemIndex <= root.dragTargetIndex)
+                                && delegateRoot.index > root.dragFromIndex
+                                && delegateRoot.index <= root.dragTargetIndex)
                             return -root.pinnedPitch;
                         if (root.dragTargetIndex < root.dragFromIndex
-                                && delegateRoot.itemIndex >= root.dragTargetIndex
-                                && delegateRoot.itemIndex < root.dragFromIndex)
+                                && delegateRoot.index >= root.dragTargetIndex
+                                && delegateRoot.index < root.dragFromIndex)
                             return root.pinnedPitch;
                         return 0;
                     }
@@ -392,7 +385,7 @@ Item {
                         onRightClicked: root.itemRightClicked(dockItem.item, dockItem)
 
                         onDragStarted: root.beginDrag(delegateRoot.modelData.key,
-                            delegateRoot.itemIndex)
+                            delegateRoot.index)
                         onDragMoved: (sceneX) => root.updateDrag(sceneX)
                         onDragEnded: (sceneX) => root.endDrag(sceneX)
                         onDragCanceled: root.cancelDrag()

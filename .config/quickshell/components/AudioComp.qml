@@ -159,6 +159,8 @@ Rectangle {
             id: popup
             target: root
             bar: root.bar
+            // Stream tracking/grouping only exists while the mixer is open.
+            onLiveChanged: popup.live ? Audio.acquireMixer() : Audio.releaseMixer()
             // implicitHeight: topBorder.implicitHeight + 8 + outputPanel.implicitHeight * 2 + (separator.implicitHeight * (repeater.count != 0)) + (scrollView.implicitHeight * (repeater.count != 0)) + (16 * (repeater.count != 0))
             // implicitWidth: Math.max(300, outputPanel.implicitWidth + 24, repeaterColumn.implicitWidth + 24)
 

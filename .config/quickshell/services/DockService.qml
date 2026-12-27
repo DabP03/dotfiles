@@ -59,13 +59,22 @@ Singleton {
         return map;
     }
 
+    // heuristicLookup results, keyed by lower-cased appId. Only misses
+    // (not startupClass hits) are cached; a desktop entry changing under
+    // us is rare and the startupClassMap check above stays authoritative.
+    property var entryCache: ({})
+
     function entryForAppId(appId) {
         if (!appId)
             return null;
         const key = String(appId).toLowerCase();
         if (root.startupClassMap[key])
             return root.startupClassMap[key];
-        return DesktopEntries.heuristicLookup(String(appId));
+        if (key in root.entryCache)
+            return root.entryCache[key];
+        const entry = DesktopEntries.heuristicLookup(String(appId));
+        root.entryCache[key] = entry;
+        return entry;
     }
 
     // Groups of running windows, keyed by lower-cased appId. Reading only
@@ -106,24 +115,33 @@ Singleton {
     readonly property var items: {
         const grouped = root.grouped;
         const pinned = root.pinnedIds;
-        const pinnedIds = {};
         const out = [];
+
+        // Single pass over the running groups: resolve each group to at
+        // most one pinned id (by entryId or appId) and collect its
+        // windows once, instead of rescanning all groups per pinned entry.
+        const pinnedByKey = {};
+        for (let i = 0; i < pinned.length; i++)
+            pinnedByKey[String(pinned[i]).toLowerCase()] = true;
+        const pinnedWindows = {};
+        for (let i = 0; i < grouped.order.length; i++) {
+            const group = grouped.map[grouped.order[i]];
+            if (!group || group.windows.length === 0)
+                continue;
+            const match = pinnedByKey[group.entryId.toLowerCase()]
+                ? group.entryId.toLowerCase()
+                : pinnedByKey[group.appId.toLowerCase()] ? group.appId.toLowerCase() : null;
+            if (match) {
+                if (!pinnedWindows[match])
+                    pinnedWindows[match] = [];
+                for (let j = 0; j < group.windows.length; j++)
+                    pinnedWindows[match].push(group.windows[j]);
+            }
+        }
 
         for (let i = 0; i < pinned.length; i++) {
             const id = String(pinned[i]);
-            const idLower = id.toLowerCase();
             const entry = root.entryById[id] || null;
-            const windows = [];
-
-            for (const key in grouped.map) {
-                const group = grouped.map[key];
-                if (group.entryId.toLowerCase() === idLower
-                        || group.appId.toLowerCase() === idLower) {
-                    for (let j = 0; j < group.windows.length; j++)
-                        windows.push(group.windows[j]);
-                }
-            }
-
             out.push({
                 key: "pin:" + id,
                 entryId: entry ? entry.id : id,
@@ -132,10 +150,10 @@ Singleton {
                 icon: entry ? entry.icon : "",
                 entry: entry,
                 pinned: true,
-                windows: windows
+                windows: pinnedWindows[id.toLowerCase()] || []
             });
-            pinnedIds[idLower] = true;
         }
+        const pinnedIds = pinnedByKey;
 
         const unpinned = [];
         for (let i = 0; i < grouped.order.length; i++) {
@@ -178,13 +196,17 @@ Singleton {
         return out;
     }
 
+    // Built once per `items` rebuild, so delegates look up their live
+    // item in O(1) instead of scanning the whole list per delegate.
+    readonly property var itemsByKey: {
+        const m = {};
+        for (const item of root.items)
+            m[item.key] = item;
+        return m;
+    }
+
     function itemByKey(key) {
-        const list = root.items;
-        for (let i = 0; i < list.length; i++) {
-            if (list[i].key === key)
-                return list[i];
-        }
-        return null;
+        return root.itemsByKey[key] ?? null;
     }
 
     function isActive(item) {

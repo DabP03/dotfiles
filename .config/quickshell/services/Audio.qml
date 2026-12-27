@@ -15,7 +15,18 @@ Singleton {
     readonly property bool micMuted: source?.audio?.muted ?? false
     readonly property real micVolume: source?.audio?.volume ?? 0
 
-    property var sinks: Pipewire.nodes.values.filter(node => node.isSink && node.isStream)
+    // Stream tracking exists only for the mixer popup (AppMixerList);
+    // the bar pill needs just the default sink/source. Refcounted like
+    // Power's sampler so one popup per monitor can be open at once.
+    property int mixerUsers: 0
+    readonly property bool mixerActive: mixerUsers > 0
+
+    function acquireMixer() { mixerUsers++ }
+    function releaseMixer() { if (mixerUsers > 0) mixerUsers-- }
+
+    property var sinks: mixerActive
+        ? Pipewire.nodes.values.filter(node => node.isSink && node.isStream)
+        : []
 
     readonly property string sinkIcon: {
         if (Audio.muted) return "volume_off"
@@ -102,20 +113,22 @@ Singleton {
         }
     }
 
-    // Single tracker for everything the UI renders: the default sink/source and
-    // every application stream. Views must not create their own trackers.
+    // Default sink/source always tracked (bar pill). Stream tracking is
+    // separate and empties itself when the mixer popup closes, because
+    // `sinks` is gated on mixerActive.
     PwObjectTracker {
-        id: audioTracker
         objects: {
             const out = [];
             if (Pipewire.defaultAudioSink)
                 out.push(Pipewire.defaultAudioSink);
             if (Pipewire.defaultAudioSource)
                 out.push(Pipewire.defaultAudioSource);
-            for (const node of root.sinks)
-                out.push(node);
             return out;
         }
+    }
+
+    PwObjectTracker {
+        objects: root.sinks
     }
 
 }

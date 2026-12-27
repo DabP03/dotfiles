@@ -812,6 +812,11 @@ Rectangle {
     }
 
     // Resync the brightness slider if an external tool moved it while the
-    // panel was closed (inotify on sysfs is not guaranteed).
-    Component.onCompleted: Power.refreshBrightness()
+    // panel was closed (inotify on sysfs is not guaranteed). The power
+    // sampler runs only while this panel exists, so acquire/release here.
+    Component.onCompleted: {
+        Power.refreshBrightness();
+        Power.acquireSampler();
+    }
+    Component.onDestruction: Power.releaseSampler()
 }

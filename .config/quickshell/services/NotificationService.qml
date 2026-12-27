@@ -81,45 +81,55 @@ Singleton {
         }
     }
 
+    // Derived action data per notification id, keyed on the `actions`
+    // array identity + length: cards re-evaluate these bindings on any
+    // property change of the notification, but actions are fixed at
+    // creation, so a hit avoids the scan on every re-evaluation.
+    property var actionCache: ({})
+
+    function actionDerived(n) {
+        if (!n)
+            return null;
+        const cached = root.actionCache[n.id];
+        if (cached && cached.actions === n.actions && cached.len === n.actions.length)
+            return cached;
+        const buttons = [];
+        let hasDefault = false;
+        for (let i = 0; i < n.actions.length; i++) {
+            const a = n.actions[i];
+            if (a.identifier === "default")
+                hasDefault = true;
+            else if (a.text)
+                buttons.push(a);
+        }
+        const entry = { actions: n.actions, len: n.actions.length, hasDefault: hasDefault, buttons: buttons };
+        root.actionCache[n.id] = entry;
+        return entry;
+    }
+
     // Actions that deserve a button: has a label and isn't the "default" action,
     // which is what clicking the notification itself should trigger.
     function visibleActions(n) {
-        const out = [];
-        if (!n)
-            return out;
-        for (let i = 0; i < n.actions.length; i++) {
-            const a = n.actions[i];
-            if (a.text && a.identifier !== "default")
-                out.push(a);
-        }
-        return out;
+        const d = root.actionDerived(n);
+        return d ? d.buttons : [];
     }
 
     function hasDefaultAction(n) {
-        if (!n)
-            return false;
-        for (let i = 0; i < n.actions.length; i++) {
-            if (n.actions[i].identifier === "default")
-                return true;
-        }
-        return false;
-    }
-
-    function invokeDefault(n) {
-        if (!n)
-            return;
-        for (let i = 0; i < n.actions.length; i++) {
-            if (n.actions[i].identifier === "default") {
-                n.actions[i].invoke();
-                return;
-            }
-        }
+        const d = root.actionDerived(n);
+        return d ? d.hasDefault : false;
     }
 
     // Bodies may contain markup even though we don't advertise support for it.
     // Strip tags and decode the common entities so PlainText rendering is clean.
+    // Memoized by raw body (bodies repeat across cards and re-evaluations);
+    // bounded, since tracked notifications are capped at maxTracked.
+    property var markupCache: ({})
+
     function stripMarkup(s) {
-        return String(s ?? "")
+        const raw = String(s ?? "");
+        if (raw in root.markupCache)
+            return root.markupCache[raw];
+        const stripped = raw
             .replace(/<br\s*\/?>/gi, "\n")
             .replace(/<[^>]*>/g, "")
             .replace(/&lt;/g, "<")
@@ -128,6 +138,10 @@ Singleton {
             .replace(/&#39;|&apos;/g, "'")
             .replace(/&amp;/g, "&")
             .trim();
+        if (Object.keys(root.markupCache).length > 64)
+            root.markupCache = ({});
+        root.markupCache[raw] = stripped;
+        return stripped;
     }
 
     // ── toasts ──

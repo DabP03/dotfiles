@@ -23,31 +23,72 @@ Singleton {
     // resuming) updates its timestamp.
     property var startTimes: ({})
     property var prevStates: ({})
-    property string lastStateKey: ""
-    property int reconputeToken: 0
 
-    // Snapshot the playback states so we can detect transitions even if the
-    // MprisPlayer.playbackState bindings don't push updates on their own.
-    function snapshotKey() {
-        return list.map(p => normId(getIdentity(p)) + "=" + p.playbackState).join(",")
+    // Normalized once: shownPlayers is static config, so membership tests
+    // should not re-normalize every identity on every evaluation.
+    readonly property var shownSet: {
+        const s = new Set();
+        for (const id of shownPlayers)
+            s.add(normId(id));
+        return s;
     }
 
-    function trackAll() {
-        const ids = new Set(list.map(p => normId(getIdentity(p))))
+    property int reconputeToken: 0
+
+    // A player appears already playing (e.g. at startup): count it as a
+    // start, matching the old first-snapshot behavior.
+    function notePlayer(player) {
+        const id = normId(getIdentity(player))
+        prevStates[id] = player.playbackState
+        if (player.playbackState === MprisPlaybackState.Playing)
+            startTimes[id] = Date.now()
+    }
+
+    // Drop bookkeeping for players that left `list`.
+    function pruneStalePlayers() {
+        const ids = new Set()
+        for (const p of list)
+            ids.add(normId(getIdentity(p)))
         for (const id of Object.keys(prevStates)) {
             if (!ids.has(id)) {
                 delete prevStates[id]
                 delete startTimes[id]
             }
         }
-        for (const p of list) {
-            const id = normId(getIdentity(p))
-            const prev = prevStates[id]
-            const now = p.playbackState
-            if (prev !== MprisPlaybackState.Playing && now === MprisPlaybackState.Playing) {
-                startTimes[id] = Date.now()
+    }
+
+    onListChanged: pruneStalePlayers()
+
+    // One Connections per player (same Instantiator pattern as
+    // NetworkService's wifi list): playbackStateChanged is a NOTIFY
+    // signal, so transitions are pushed instead of polled. startTimes /
+    // prevStates are mutated in place and reconputeToken bumped, which is
+    // what re-evaluates candidatePlaying.
+    function onPlayerStateChanged(player) {
+        const id = normId(getIdentity(player))
+        const prev = prevStates[id]
+        const now = player.playbackState
+        if (prev !== MprisPlaybackState.Playing && now === MprisPlaybackState.Playing) {
+            startTimes[id] = Date.now()
+            // A manual pick yields when some other tracked player starts.
+            if (shownSet.has(id) && props.manualActive && props.manualActive !== player)
+                props.manualActive = null
+        }
+        prevStates[id] = now
+        reconputeToken = reconputeToken + 1
+    }
+
+    Instantiator {
+        model: root.list
+
+        delegate: Connections {
+            target: modelData
+
+            Component.onCompleted: root.notePlayer(modelData)
+
+            function onPlaybackStateChanged() {
+                root.onPlayerStateChanged(modelData)
             }
-            prevStates[id] = now
         }
     }
 
@@ -57,9 +98,9 @@ Singleton {
         let best = null
         let bestTime = -1
         for (const p of list) {
-            if (shownPlayers.includes(normId(getIdentity(p))) &&
-            p.playbackState === MprisPlaybackState.Playing) {
-                const t = startTimes[normId(getIdentity(p))] ?? 0
+            const id = normId(getIdentity(p))
+            if (shownSet.has(id) && p.playbackState === MprisPlaybackState.Playing) {
+                const t = startTimes[id] ?? 0
                 if (t >= bestTime) {
                     best = p
                     bestTime = t
@@ -72,29 +113,6 @@ Singleton {
     // Only update lastConfirmedPlaying when something IS playing (not when it drops)
     onCandidatePlayingChanged: {
         if (candidatePlaying) lastConfirmedPlaying = candidatePlaying
-    }
-
-    // Poll the playback states: when any differ from the last snapshot, record
-    // transitions and bump the token so candidatePlaying re-evaluates.
-    Timer {
-        interval: 200
-        repeat: true
-        running: root.list.length > 0
-        onTriggered: {
-            const key = root.snapshotKey()
-            if (key !== root.lastStateKey) {
-                root.lastStateKey = key
-                root.trackAll()
-                root.reconputeToken = root.reconputeToken + 1
-                // A manual pick yields when some other tracked player starts.
-                const playing = root.list.find(p =>
-                    root.shownPlayers.includes(root.normId(root.getIdentity(p))) &&
-                    p.playbackState === MprisPlaybackState.Playing
-                )
-                if (playing && playing !== props.manualActive)
-                    props.manualActive = null
-            }
-        }
     }
 
     readonly property MprisPlayer active: {
@@ -117,9 +135,10 @@ Singleton {
 
         if (props.manualActive) return props.manualActive
 
-        return list.find(p => normId(getIdentity(p)) === normId(Options.defaultPlayer))
-        ?? list.find(p => shownPlayers.includes(normId(getIdentity(p))))
-        ?? null
+        const defaultId = normId(Options.defaultPlayer)
+        return list.find(p => normId(getIdentity(p)) === defaultId)
+            ?? list.find(p => shownSet.has(normId(getIdentity(p))))
+            ?? null
     }
     readonly property real volume: active?.volume ?? 1
     property list<var> shownPlayers: [
