@@ -14,5 +14,6 @@ require("conform").setup({
 		assembly = { "asmfmt" },
 		typst = { "prettypst" },
 		latex = { "tex-fmt" },
+        nix = {"nixfmt"}
 	},
 })
