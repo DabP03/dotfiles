@@ -187,6 +187,9 @@ Item {
             case "ai.storyteller.photocraft":
             title = "Photocraft"
             break
+            case "org.ladybird.Ladybird":
+            title = "Ladybird"
+            break
             case "undefined":
             title = ""
             break;

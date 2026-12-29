@@ -13,6 +13,9 @@
    "close_on_focus_loss": true,
    "pop_to_root_on_close": true,
    "keybinding": "vim",
+   "global_shortcuts": {
+      "toggle": ""
+   },
    "font": {
       "normal": {
          "family": "GeistMono Nerd Font",
@@ -32,7 +35,19 @@
    "providers": {
       "@sovereign/store.vicinae.awww-switcher": {
          "preferences": {
-            "wallpaperPath": "/home/piotr/.wallpapers"
+            "wallpaperPath": "/home/piotr/.wallpapers",
+            "gridRows": "4",
+            "transitionType": "random",
+            "transitionDuration": "3",
+            "transitionStep": "90",
+            "transitionFPS": "60",
+            "colorGenTool": "none",
+            "toggleVicinaeSetting": true,
+            "showImageDetails": true,
+            "postProduction": "no",
+            "leftMonitor": null,
+            "rightMonitor": null,
+            "postCommand": null
          }
       },
       "applications": {

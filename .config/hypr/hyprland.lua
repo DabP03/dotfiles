@@ -55,10 +55,10 @@ hl.on("hyprland.start", function()
 		"dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE XDG_SESSION_TYPE"
 	)
 	hl.exec_cmd("systemctl --user start hyprland-session.target")
-	hl.exec_cmd("qs -d")
+	hl.exec_cmd("awww-daemon")
+	hl.exec_cmd("rabarbar -d")
 	hl.exec_cmd("wl-paste --type text --watch cliphist")
 	hl.exec_cmd("wl-paste --type image --watch cliphist")
-	hl.exec_cmd("awww-daemon")
 	hl.exec_cmd("gnome-keyring-daemon --start --components=pkcs11,secrets,ssh")
 	hl.exec_cmd("systemctl --user start hyprpolkitagent")
 	hl.exec_cmd("vicinae server")
@@ -255,7 +255,7 @@ if hostname ~= "desktop" then
 end
 hl.bind(mainMod .. " + CTRL + SHIFT + S", hl.dsp.exec_cmd("pkill -SIGUSR1 -f gpu-screen-recorder"))
 
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("qs ipc call wallpaperPicker toggle"))
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("rabarbar ipc call wallpaperPicker toggle"))
 
 hl.bind(mainMod .. " + Left", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + Down", hl.dsp.focus({ direction = "down" }))
@@ -442,7 +442,7 @@ hl.window_rule({
 hl.window_rule({
 	name = "File Picker",
 	match = {
-		class = "^(dev.noctalia.luciole.chooser)$",
+		class = "^(org.freedesktop.impl.portal.desktop.kde)$",
 	},
 	float = true,
 	size = { "(monitor_w*0.72)", "(monitor_h*0.72)" },
@@ -462,7 +462,7 @@ hl.window_rule({
 hl.window_rule({
 	name = "File manager",
 	match = {
-		class = "^(dev.noctalia.luciole)$",
+		class = "^(org.kde.dolphin)$",
 	},
 	float = true,
 	size = { "(monitor_w*0.72)", "(monitor_h*0.72)" },
@@ -471,7 +471,7 @@ hl.window_rule({
 
 local overlayLayerRule = hl.layer_rule({
 	name = "no-anim-overlay",
-	match = { namespace = "^quickshell$" },
+	match = { namespace = "^(quickshell|rabarbar)$" },
 	no_anim = true,
 })
 overlayLayerRule:set_enabled(true)
@@ -490,8 +490,15 @@ hl.window_rule({
 -- browser keeps the session awake without touching the bar.
 hl.window_rule({
 	name = "browsers idle inhibit fullscreen",
-	match = { class = "^(zen|firefox)$" },
+	match = { class = "^(zen|firefox|org.ladybird.Ladybird)$" },
 	idle_inhibit = "fullscreen",
+})
+
+
+hl.window_rule({
+	name = "Ladybird sidebar drag",
+	match = { class = "^(org.ladybird.Ladybird)$" },
+	no_xdg_drags = true,
 })
 
 hl.window_rule({
